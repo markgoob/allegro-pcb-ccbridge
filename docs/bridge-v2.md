@@ -216,7 +216,7 @@ end: ok
 
 ## 部署與回復
 
-這個 repo 只有 v2。這一節只適用於已經在用 v1 的人；新安裝照 README 的「快速開始」做。
+這個 repo 只有 v2。這一節只適用於已經在用 v1 的人；第一次安裝請照[安裝說明](install.md)做。
 
 - **部署只用重開 Allegro**：把 SKILL 載入路徑裡的 `ccbridge.il`（例如 `C:\SPB_Data\pcbenv\ccbridge.il`）複製成 `ccbridge.il.v1-20260919` 當備份，換上 v2，再重開 Allegro。不要透過 bridge 在 session 內載入來部署：v1 的程式碼若在升級那個請求裡清理失敗，會呼叫 `ccBridgeUnwatch`，留下沒有武裝的 v2。
 - **回復**：還原 `ccbridge.il.v1-20260919`，刪掉 `poller.state`，重開 Allegro。遺留的 `run-*` 與 `client.*` 不影響 v1，可以留著也可以刪。

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 446" width="960" height="446" role="img" aria-labelledby="t d" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','Segoe UI',sans-serif">
+<title id="t">兩個 Allegro 同時開著</title>
+<desc id="d">兩個 Allegro 共用一個 IO 目錄。握著 owner.lock 的 Allegro A 會輪詢並執行請求，Allegro B 不武裝。請求指定 design 時，要和 A 開著的設計相符才執行，不符就回 NOT RUN。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="445" fill="#fff" stroke="#000"/>
+<rect x="28" y="96" width="150" height="76" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="103" y="130" font-size="16" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">請求</text>
+<text x="103" y="153" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">可以指定 <tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">design</tspan></text>
+<rect x="286" y="82" width="180" height="104" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="376" y="108" font-size="16" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">IO 目錄</text>
+<rect x="302" y="120" width="148" height="24" rx="0" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="376" y="137" font-size="13" text-anchor="middle" fill="#000" font-family="Consolas,'SFMono-Regular',Menlo,monospace" xml:space="preserve">req.il</text>
+<rect x="302" y="150" width="148" height="24" rx="0" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="376" y="167" font-size="13" text-anchor="middle" fill="#000" font-family="Consolas,'SFMono-Regular',Menlo,monospace" xml:space="preserve">owner.lock</text>
+<rect x="620" y="34" width="312" height="96" rx="0" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="636" y="60" font-size="15" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">Allegro A（擁有者）</text>
+<text x="636" y="84" font-size="13" text-anchor="start" fill="#000" xml:space="preserve">先取得 <tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">owner.lock</tspan>，負責輪詢與執行</text>
+<text x="636" y="108" font-size="13" text-anchor="start" fill="#000" xml:space="preserve">開著 <tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">board_a.brd</tspan></text>
+<rect x="620" y="160" width="312" height="80" rx="0" fill="#fff" stroke="#000" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="636" y="186" font-size="15" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">Allegro B</text>
+<text x="636" y="210" font-size="13" text-anchor="start" fill="#000" xml:space="preserve">不輪詢、不執行；開著 <tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">board_b.brd</tspan></text>
+<path d="M178 134H300" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M450 132H560V82H617" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="506" y="120" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">只有 A 會取得</text>
+<path d="M466 176H560V200H617" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="6 5"/>
+<path d="M553 181L567 195M567 181L553 195" fill="none" stroke="#000" stroke-width="2.5"/>
+<path d="M28 268H932" fill="none" stroke="#000" stroke-width="1"/>
+<text x="28" y="292" font-size="13" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">請求裡的 <tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">design</tspan></text>
+<text x="300" y="292" font-size="13" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">和 A 開著的設計比對</text>
+<text x="620" y="292" font-size="13" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">結果</text>
+<path d="M28 302H932" fill="none" stroke="#000" stroke-width="1"/>
+<text x="28" y="326" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve">沒有指定</text>
+<text x="300" y="326" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve">不核對</text>
+<text x="620" y="326" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve">在 A 開著的板子上執行</text>
+<text x="28" y="350" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve"><tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">board_a.brd</tspan></text>
+<text x="300" y="350" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve">相符</text>
+<text x="620" y="350" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve">執行</text>
+<text x="28" y="374" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve"><tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">board_b.brd</tspan></text>
+<text x="300" y="374" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve">不符</text>
+<text x="620" y="374" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve">不執行，回 <tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">NOT RUN</tspan> 並附上實際開著的設計</text>
+<text x="28" y="404" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve"><tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">design</tspan> 只負責核對，不會把請求轉給 B。兩塊板檔名相同時，要給完整路徑才分得出來。</text>
+<text x="28" y="428" font-size="13.5" text-anchor="start" fill="#000" xml:space="preserve">要換 B 接手：在 A 打 <tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">ccbridgeunwatch</tspan>，再到 B 打 <tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">ccbridgewatch</tspan>。</text>
+</svg>

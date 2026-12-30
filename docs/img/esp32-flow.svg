@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 372" width="960" height="372" role="img" aria-labelledby="t d" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','Segoe UI',sans-serif">
+<title id="t">ESP32 範例板的流程</title>
+<desc id="d">從網表開始，依序是建板與擺件、走線與鋪銅、走線清理、絲印、製造檔，之後做走線阻抗與 IR drop 模擬。每一步下方是該步的結果。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="371" fill="#fff" stroke="#000"/>
+<rect x="28" y="34" width="904" height="138" rx="0" fill="#fff" stroke="#000" stroke-width="1" stroke-dasharray="6 5"/>
+<text x="40" y="54" font-size="12.5" text-anchor="start" fill="#000" xml:space="preserve">Allegro 17.2，不開 GUI 的批次執行</text>
+<rect x="44" y="66" width="160" height="92" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<circle cx="62" cy="86" r="11" fill="#000"/>
+<text x="62" y="90.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">1</text>
+<text x="80" y="91" font-size="14.5" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">建板、擺件</text>
+<text x="124" y="116" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">讀網表</text>
+<text x="124" y="136" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">依座標擺件</text>
+<path d="M204 112H220" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="222" y="66" width="160" height="92" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<circle cx="240" cy="86" r="11" fill="#000"/>
+<text x="240" y="90.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">2</text>
+<text x="258" y="91" font-size="14.5" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">走線、鋪銅</text>
+<text x="302" y="116" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">關鍵線用 SKILL</text>
+<text x="302" y="136" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">其餘 SPECCTRA</text>
+<path d="M382 112H398" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M302 158V192" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#a)"/>
+<text x="302" y="208" font-size="12.5" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">DRC 0</text>
+<rect x="400" y="66" width="160" height="92" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<circle cx="418" cy="86" r="11" fill="#000"/>
+<text x="418" y="90.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">3</text>
+<text x="436" y="91" font-size="14.5" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">走線清理</text>
+<text x="480" y="116" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">拉直多餘折角</text>
+<text x="480" y="136" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">DRC 不變才留下</text>
+<path d="M560 112H576" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 158V192" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#a)"/>
+<text x="480" y="208" font-size="12.5" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">改了 78 處</text>
+<rect x="578" y="66" width="160" height="92" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<circle cx="596" cy="86" r="11" fill="#000"/>
+<text x="596" y="90.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">4</text>
+<text x="614" y="91" font-size="14.5" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">絲印</text>
+<text x="658" y="116" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">剪框、搬記號</text>
+<text x="658" y="136" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">標號轉正</text>
+<path d="M738 112H754" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M658 158V192" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#a)"/>
+<text x="658" y="208" font-size="12.5" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">離露銅 0.152 mm 以上</text>
+<rect x="756" y="66" width="160" height="92" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<circle cx="774" cy="86" r="11" fill="#000"/>
+<text x="774" y="90.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">5</text>
+<text x="792" y="91" font-size="14.5" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">製造檔</text>
+<text x="836" y="116" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">Gerber 9 個檔</text>
+<text x="836" y="136" font-size="12.5" text-anchor="middle" fill="#000" xml:space="preserve">Excellon 鑽孔檔</text>
+<path d="M836 158V192" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="3 4" marker-end="url(#a)"/>
+<text x="836" y="208" font-size="12.5" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">讀回檢查 0 個問題</text>
+<path d="M28 226H932" fill="none" stroke="#000" stroke-width="1"/>
+<text x="28" y="250" font-size="13" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">板子完成之後，用 Sigrity 批次模擬</text>
+<rect x="28" y="264" width="440" height="84" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="44" y="290" font-size="14.5" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">走線阻抗（SPEED2000）</text>
+<text x="44" y="314" font-size="13" text-anchor="start" fill="#000" xml:space="preserve">RF 目標 50 Ω，算出 79.8～122.9 Ω</text>
+<text x="44" y="336" font-size="13" text-anchor="start" fill="#000" xml:space="preserve">USB 差動目標 90 Ω，耦合段 100.7 Ω，其他段更高</text>
+<rect x="492" y="264" width="440" height="84" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="508" y="290" font-size="14.5" text-anchor="start" fill="#000" font-weight="700" xml:space="preserve">IR drop（PowerDC）</text>
+<text x="508" y="314" font-size="13" text-anchor="start" fill="#000" xml:space="preserve">3.3 V 供給 ESP32 0.5 A，最差壓降 93.6 mV</text>
+<text x="508" y="336" font-size="13" text-anchor="start" fill="#000" xml:space="preserve">上限 165 mV，PASS</text>
+</svg>

@@ -222,7 +222,7 @@ Cadence 的 IPC SKILL 參考文件說明，資料處理函式在 SKILL 的 top l
 
 ### 2026-09-30：示範板上的截圖與高亮
 
-[README](../README.md) 的截圖是在 Allegro 17.4 上、以 Cadence 隨附的示範板 `demo.brd` 的複本拍的（2026-12 起 README 只保留 Net Browser 視窗那一塊，檔名是 `qt-net-browser.png`）。表單由 bridge 的請求 `axlShellPost("qtnets")` 開啟，過濾 `ADDR*` 得到 11 條 net（共 53 條）。
+[配套工具](companion-tools.md)的截圖是在 Allegro 17.4 上、以 Cadence 隨附的示範板 `demo.brd` 的複本拍的（2026-12 起只保留 Net Browser 視窗那一塊，檔名是 `qt-net-browser.png`）。表單由 bridge 的請求 `axlShellPost("qtnets")` 開啟，過濾 `ADDR*` 得到 11 條 net（共 53 條）。
 
 同一次也重試了高亮。把這 11 條 net 交給 `nbHighlight`，表單回報 `highlighted 11 net(s)`，`nbForm->hl` 也是對的，但畫面上看不出任何差異。改高亮 `GND`，以及用 `axlHighlightObject` 高亮以 `axlSelectByName("REFDES" …)` 選到的零件，畫面同樣沒有變化。原因未查明，所以「高亮真的顯示在畫面上」仍然沒有截圖確認，上一節的判斷依據（`nbForm->hl` 與訊息順序）不變。
 

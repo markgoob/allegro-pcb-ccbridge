@@ -14,7 +14,7 @@ SKILL 端放在哪、IO 目錄有什麼、怎麼讓請求不依賴 sendcmd 也�
 
 ## 執行期位置
 
-repo 內的檔案見 [README](../README.md) 文末摺疊的「檔案一覽」（要點開）。下面是部署之後散在機器上的位置，不隨 clone 位置改變：
+repo 內的檔案見[檔案一覽](files.md)。下面是部署之後散在機器上的位置，不隨 clone 位置改變：
 
 | 路徑 | 內容 |
 |---|---|
@@ -31,9 +31,9 @@ IO 目錄裡的其餘檔案（`req.il`、`run-*`、`resp.txt`、`resp.done`、`p
 2026-12-23 以前的版本把 IO 目錄寫死在 `C:\SPB_Data\ccbridge`，那裡通常沿用寬鬆的繼承權限，同一台電腦的其他帳號也寫得進去。升級時 Python 端與 `ccbridge.il` 要一起換，只換一邊的話，兩邊看的是不同的目錄，請求會逾時。順序是：
 
 1. 刪掉舊的 `C:\SPB_Data\ccbridge\enable`，舊版就不會再自動武裝。
-2. 用新的 `skill/ccbridge.il` 換掉 SKILL 載入路徑裡的那一份，所有副本都要換。
+2. 更新 repo（`git pull`），再用新的 `skill/ccbridge.il` 換掉 SKILL 載入路徑裡的那一份，所有副本都要換。
 3. 關掉所有 Allegro 再重開，並重開 Claude Code，讓 MCP server 載入新的 Python。
-4. 照 [README](../README.md) 快速開始第 1 步確認使用者資料夾的權限，再照第 3 步在新位置建 `enable`。
+4. 照[安裝](install.md)第 1 步確認使用者資料夾的權限，再照第 3 步在新位置建 `enable`。
 5. 在 Allegro 命令列打 `ccbridgewatch`（或再重開一次），跑 `allegro_status` 確認有回應。
 
 確認沒有問題之後，舊的 `C:\SPB_Data\ccbridge` 可以刪掉。逾時訊息若說舊目錄的 `poller.state` 比請求還新，表示執行中的 Allegro 載入的仍是舊版 `ccbridge.il`。
@@ -86,6 +86,8 @@ Get-ChildItem -Force $io  # 應該沒有不是你放的檔案
 
 ## 同時開兩個 Allegro
 
+![兩個 Allegro 共用一個 IO 目錄：只有握著 owner.lock 的那個執行請求，指定 design 時還會核對開著的設計](img/owner-lock.svg)
+
 同一台電腦、同一個帳號開著兩個以上載入 ccbridge 的 Allegro 時，它們共用一個 IO 目錄，但只有一個是擁有者。擁有者一直開著 `owner.lock`，行程結束時 Windows 會關掉它，所以不必靠逾時猜它還在不在。
 
 | 情況 | 結果 |
@@ -98,3 +100,5 @@ Get-ChildItem -Force $io  # 應該沒有不是你放的檔案
 擁有者是誰，看 `allegro_status`：它會列出 `owner.lock` 裡的 session 與握著它的行程 PID。握著的若不是 `allegro.exe`，就是請求啟動的子行程繼承了這個檔案，Allegro 結束後它還在跑；關掉那個程式，再打 `ccbridgewatch`。
 
 擁有者開著的不一定是你要改的那塊板。寫入類請求帶上 `design`（命令列是 `--design`），開著的設計不符就不執行，回 `NOT RUN` 並附上實際開著的設計。只給檔名就比檔名，給完整路徑就比完整路徑，不分大小寫。請求用 `axlShellPost` 排進去的命令在檢查之後才執行，不受這個檢查保護。
+
+兩個 Allegro 都開著時，不要用 `allegro_command` 或 `sendcmd.py`。它們不看擁有者，也沒有 `design` 可以指定，`allegro_sendcmd.exe` 只挑第一個標題含 `Allegro` 的視窗，命令可能送進另一個 session。
