@@ -13,4 +13,4 @@ Claude Code 透過 MCP 呼叫 `allegro_eval`，SKILL 就在你開著的那個 Al
 
 整條管道只用官方提供的東西：隨 SPB 出貨的 `allegro_sendcmd.exe`、console 的 SKILL 環境與 `load()`、一般檔案。其中 `allegro_sendcmd.exe` 也會被呼叫，但只用來加速。它不管 Allegro 有沒有處理都 exit 0，所以送達靠的是輪詢器：它不依賴 sendcmd，前提是輪詢器已武裝、Allegro 正在處理視窗訊息、busy 沒有卡住，而且 client 逾時前沒有撤回請求，見 [deploy.md](deploy.md) 的「傳輸契約」。
 
-先改名取得、再執行，是 v2（2026-09-19 起）的核心。請求執行途中出錯或檔案刪不掉，輪詢都不會停。v1 會，所以那時一個出錯的請求就能讓之後所有請求逾時。協定與判定的完整說明見 [bridge-v2.md](bridge-v2.md)。
+先改名取得、再執行，是 v2 的核心。請求執行途中出錯或檔案刪不掉，輪詢都不會停。v1 會，所以那時一個出錯的請求就能讓之後所有請求逾時。協定與判定的完整說明見 [bridge-v2.md](bridge-v2.md)。

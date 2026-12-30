@@ -60,10 +60,10 @@ GUIDE_SECTION_CAP = 12000
 # meet the ipc* family there. The answer lives here.
 #
 # This answer has been corrected twice. It first said the names were absent;
-# probing a live 23.1 session on 2026-08-21 found all 16 bound. It then said
+# probing a live 23.1 session found all 16 bound. It then said
 # the family was bound but undocumented; the DFII IPC SKILL reference actually
 # ships with
-# the 17.4 install, and on 2026-09-16/17 ipcBeginProcess,
+# the 17.4 install, and ipcBeginProcess,
 # ipcReadProcess and ipcWriteProcess were used for real on 17.4 (docs/qtform.md).
 # The intercept stands on the one reason that survived both: ipc* runs from
 # Allegro to a child process, and a bridge has to reach into Allegro.
@@ -73,8 +73,7 @@ PHANTOM_RE = re.compile(r"^((?!ipcspec)ipc[A-Za-z]|hi(Begin|Close|Skill|Read|Wri
 PHANTOM_ANSWER = (
     "NOT A BRIDGE CHANNEL -- ipc* was verified working in Allegro 17.4, but only "
     "from Allegro to a child process. The ipc* family is Cadence Design Framework II (Virtuoso) "
-    "SKILL: the names are bound in running sessions (all 16 probed on SPB 23.1, "
-    "2026-08-21), the DFII IPC SKILL reference ships with "
+    "SKILL: the names are bound in running sessions (all 16 probed on SPB 23.1), the DFII IPC SKILL reference ships with "
     "the 17.4 install in its documentation folder, and "
     "ipcBeginProcess / ipcReadProcess / ipcWriteProcess were verified on 17.4 by "
     "qtform (docs/qtform.md). The official Allegro X 25.1 SKILL Reference still "
@@ -171,7 +170,7 @@ TOOLS = [
             "reports, constraint manager / csets, DRC parsing, pure-SKILL language traps "
             "(cond / cons / outfile), spawning Allegro batch programs, bulk-operation "
             "performance, building package symbols headless, and padstacks (the "
-            "DEFAULT_INTERNAL trap). Traps from field notes, each tagged with its date and "
+            "DEFAULT_INTERNAL trap). Traps from field notes, each tagged with its "
             "evidence level (measured, observed once, vendor docs or inferred): "
             "format strings (print), dbid invalidation by GUI timers and waits (dbid), "
             "what rollback does not undo (rollback), placement, geometry, cross-section "

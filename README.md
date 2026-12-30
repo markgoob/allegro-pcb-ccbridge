@@ -32,7 +32,7 @@
 
 ## 安裝
 
-這裡是最短的路徑，細節見[完整的安裝說明](docs/install.md)。從 2026-12-23 以前的版本升級，見[從舊的 IO 目錄升級](docs/deploy.md#從舊的-io-目錄升級)。
+這裡是最短的路徑，細節見[完整的安裝說明](docs/install.md)。從 IO 目錄還在 `C:\SPB_Data\ccbridge` 的舊版升級，見[從舊的 IO 目錄升級](docs/deploy.md#從舊的-io-目錄升級)。
 
 ![安裝後的檔案位置：.mcp.json 在專案資料夾，ccbridge.il 與 allegro.ilinit 在 pcbenv，enable 在 IO 目錄](docs/img/setup.svg)
 
@@ -105,9 +105,9 @@ New-Item -ItemType File -Force "$env:USERPROFILE\.ccbridge\$env:COMPUTERNAME\ena
 
 - 讀寫通道在 SPB 17.4 的 headless 與開著 GUI 的 session 都驗證過。
 - 25.1 只在 headless 確認過能載入，並回應一次請求。
-- 17.2 沒有重測 2026-12-23 的改版；23.1 只驗證過舊版 v1。
+- 17.2 沒有重測使用者資料夾、單一擁有者與 `design` 的改版；23.1 只驗證過舊版 v1。
 
-每個元件的環境與日期，見[驗證範圍](docs/verification.md)。
+每個元件驗證過的環境，見[驗證範圍](docs/verification.md)。
 
 ## 文件
 

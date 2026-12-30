@@ -2,7 +2,7 @@
 
 這是用這套工具做出的一塊完整板子，從網表一路做到可以交給嘉立創（JLCPCB）生產的製造檔，再跑走線阻抗與 IR drop 模擬。板子是 ESP32-PICO-D4 加 TPS61201 DC-DC、CH340C USB 轉 UART、USB-C 與板上天線（另留 U.FL），雙層 FR-4、1.6 mm、56 × 36 mm。
 
-Allegro 17.2 S083 的步驟都以不開 GUI 的批次方式執行（`-nograph`，做法見 [headless.md](headless.md)），只有除錯時開過一次 GUI。寫 SKILL 之前先用 `allegro_doc`、`allegro_api`、`allegro_cookbook` 查過。過程中的坑寫進了 cookbook 的 `specctra`、`dfm`、`impedance`、`pdn`、`si`、`jog`、`silk` 七個主題，以及 `layer`、`cmgr`、`place`、`cline`、`via`、`shape`、`artwork`、`launch` 等主題裡 2026-12 加上的 17.2 條目（標記為 2026-12-21 的除外，那批來自另一組板子，見 [knowledge.md](knowledge.md)）。
+Allegro 17.2 S083 的步驟都以不開 GUI 的批次方式執行（`-nograph`，做法見 [headless.md](headless.md)），只有除錯時開過一次 GUI。寫 SKILL 之前先用 `allegro_doc`、`allegro_api`、`allegro_cookbook` 查過。過程中的坑寫進了 cookbook 的 `specctra`、`dfm`、`impedance`、`pdn`、`si`、`jog`、`silk` 七個主題，以及 `layer`、`cmgr`、`place`、`cline`、`via`、`shape`、`artwork`、`launch` 等主題後段加上的 17.2 條目（來自別的板子的除外，見 [knowledge.md](knowledge.md)）。
 
 ![範例板的流程：從網表建板、走線、清理、絲印到製造檔，再做走線阻抗與 IR drop 模擬](img/esp32-flow.svg)
 

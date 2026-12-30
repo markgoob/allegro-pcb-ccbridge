@@ -166,11 +166,11 @@ function Invoke-RuleMatch([string]$text) {
     return (@($out) -join ' ').Trim()
 }
 
-# T9a is OCR text read live on 2026-10-01 from the 17.2 notice (a design
+# T9a is OCR text read live from the 17.2 notice (a design
 # opened with -designer), its non-ASCII OCR noise replaced by ASCII; the rest
 # of the notice is shortened to placeholder text that keeps some of the noise.
 $tier = 'Design features are disabled because selected product and options dO not match design capabillty required: feature list C 055t | k 0 click tO suppress the message. OK'
-# The 17.2 (S083) notice, live on 2026-10-12: a MessageBox whose text Static
+# The 17.2 (S083) notice, read live: a MessageBox whose text Static
 # reads as below up to "capabilit" (one line break after "do not"). The rest of
 # the notice is replaced by placeholder text; the rule only needs the code and
 # the words up to "disabled".

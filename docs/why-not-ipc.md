@@ -10,8 +10,8 @@ Allegro 有 `ipc*` 家族（`ipcBeginProcess`、`ipcReadProcess`⋯⋯），它�
 
 | 查證來源 | `ipc*` 家族 | `axlCmdRegister` 等 |
 |---|---|---|
-| 執行中 session `getd()` 逐一探測（23.1，2026-08-21） | **16 個全部有繫結** | 有 |
-| 執行中 session 實際使用（17.4，2026-09-16／17） | **可用**：啟動子行程、雙向讀寫都實測過，見 [qtform.md](qtform.md) | 有 |
+| 執行中 session `getd()` 逐一探測（23.1） | **16 個全部有繫結** | 有 |
+| 執行中 session 實際使用（17.4） | **可用**：啟動子行程、雙向讀寫都實測過，見 [qtform.md](qtform.md) | 有 |
 | 原廠 IPC SKILL 參考文件 | 隨 17.4 安裝在安裝目錄的文件資料夾裡（DFII 版本） | — |
 | 原廠 Allegro X 25.1 SKILL 參考文件 | **0 命中** | 有 |
 

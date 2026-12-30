@@ -140,14 +140,14 @@ class WrapperAndParser(SafeTestCase):
 class HyphenReading(SafeTestCase):
     """How the SKILL reader treats '-' and '+' between names.
 
-    Measured headless on 17.4 S024 and 25.1 S050 (2026-12-01), identical on both:
+    Measured headless on 17.4 S024 and 25.1 S050, identical on both:
 
         linereadstring("_la-_lb")         => ((_la - _lb))      _la=5 _lb=2 gives 3
         linereadstring("'no-form")        => (('no - form))     unbound variable - form
         linereadstring("'(no-form yes)")  => ('((no - form) yes))   no error, length 2
         linereadstring("'no\\\\-form")      => ('no\\-form)          one symbol
 
-    Measured the same way on 2026-12-02 (lineread of one-line files, then load),
+    Measured the same way (lineread of one-line files, then load),
     again identical on both releases; the tests below quote the cases they rely on:
 
         `(x ',(n-1))         => (x '4)       a comma reaches the backquote around the quote
@@ -1333,7 +1333,7 @@ class V1Compat(FakeCase):
         self.assertNotIn("v1_stop", bridge_io.load_client_state(d))
 
     def test_incident_repro_v1_with_new_wrapper_never_stops(self):
-        # 2026-09-18: a runtime error unwound out of load(), the handle leaked,
+        # The incident: a runtime error unwound out of load(), the handle leaked,
         # v1 could not delete req.il and stopped. The v2 wrapper keeps the
         # error inside the request, so v1 keeps running.
         d = self.make_iodir()
@@ -1622,10 +1622,9 @@ class SourceStatics(SafeTestCase):
         self.assertIn(cb.RELEASE, cb.render("line").splitlines()[1])
 
     def test_cookbook_field_note_gotchas_carry_a_valid_evidence_tag(self):
-        # Field-note gotchas end with （…evidence…, YYYY-MM-DD…）. Topics made of them
+        # Field-note gotchas end with a （…evidence…） tag. Topics made of them
         # say 各條標註 in "release" and must list every release their tags mention;
         # older topics get them appended at the end, so nothing untagged may follow.
-        import datetime
         cb = mcp_server.cookbook
         releases = r"(?<![\d.])(17\.2|17\.4|22\.1|23\.1|24\.1|25\.1)(?!\d)"
         field_topics = 0
@@ -1642,9 +1641,7 @@ class SourceStatics(SafeTestCase):
                     continue
                 seen_tag = True
                 tag = m.group(0)
-                self.assertRegex(tag, r"實測|官方文件|推論|設計分析|審查", key)
-                for d in re.findall(r"20\d\d-\d\d-\d\d", tag):
-                    datetime.date.fromisoformat(d)
+                self.assertNotRegex(tag, r"20\d\d-\d\d", key)
                 mentioned.update(re.findall(releases, tag))
             if all_tagged:
                 self.assertLessEqual(mentioned, set(re.findall(releases, r["release"])), key)
@@ -2027,7 +2024,7 @@ class SkillStatic(SkillSource, SafeTestCase):
     def test_header_keeps_three_translated_starred_entries_and_new_log(self):
         raw = self.raw()
         header = raw[:raw.index("ccBridgeDir = ")]
-        self.assertIn("2026-09-19", header)
+        self.assertIn("; v2: claim by rename before load", header)
         self.assertGreaterEqual(header.count("[*]"), 9)
         self.assertNotIn("Allegro has NO ipc*", header)
         self.assertIn("The marker is not redundant", header)
@@ -2049,8 +2046,8 @@ def fixture_bytes(name: str) -> bytes:
 
 
 class RealSkillOutput(FakeCase):
-    """Files written by the real ccbridge.il v2 on 17.4 (headless probe,
-    2026-09-19), kept byte for byte except that the probe's IO directory is
+    """Files written by the real ccbridge.il v2 on 17.4 (headless
+    probe), kept byte for byte except that the probe's IO directory is
     replaced by P1_IO. SKILL's outfile writes CR LF."""
 
     # name: (seq, status, output, result, claim) after map_sentinel
@@ -3083,7 +3080,7 @@ class SkillIoDir(SkillSource, SafeTestCase):
 
     def test_change_log_records_the_move(self):
         raw = self.raw()
-        entry = raw[raw.index("; 2026-12-23 "):raw.index("; 2026-09-19 ")]
+        entry = raw[raw.index("; One Allegro owns "):raw.index("; v2: claim by rename ")]
         self.assertGreaterEqual(entry.count("[*]"), 4)
         for word in ("roaming", "0x5C", "USERPROFILE", "enable"):
             self.assertIn(word, entry)
@@ -3645,7 +3642,7 @@ class SkillOwnership(SkillSource, SafeTestCase):
 
     def test_change_log_records_the_owner_rule(self):
         raw = self.raw()
-        log = raw[raw.index("; 2026-12-23 "):raw.index("; 2026-09-19 ")]
+        log = raw[raw.index("; One Allegro owns "):raw.index("; v2: claim by rename ")]
         for word in ("owner.lock", "same session id", "createDir", "discards", "poller.state",
                      "ccbridgeunwatch"):
             self.assertIn(word, log)

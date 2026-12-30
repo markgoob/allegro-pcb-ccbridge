@@ -4,7 +4,7 @@ MCP server 註冊好、Allegro 開著板子之後，直接用自然語言交代�
 
 ## 「幫我檢查 DFM 規則是否符合此 xlsx 的規範」
 
-板子是 [ESP32-PICO-D4 範例板](esp32.md)的複本。它是 17.2 的板，用 17.4 開啟時只在記憶體中升版，沒有存檔。xlsx 是照嘉立創雙層板的公開製程能力（[製程能力頁](https://www.jlc.com/portal/vtechnology.html)，2026-12-02 查閱）做的示範檔。Claude 先讀出 Constraint Manager 裡每個 constraint set 在 TOP、BOTTOM 的最小值，再讀出板上每種 via 的鑽孔與焊墊尺寸，逐條對照：
+板子是 [ESP32-PICO-D4 範例板](esp32.md)的複本。它是 17.2 的板，用 17.4 開啟時只在記憶體中升版，沒有存檔。xlsx 是照嘉立創雙層板的公開製程能力（[製程能力頁](https://www.jlc.com/portal/vtechnology.html)，會變動，用前請再查）做的示範檔。Claude 先讀出 Constraint Manager 裡每個 constraint set 在 TOP、BOTTOM 的最小值，再讀出板上每種 via 的鑽孔與焊墊尺寸，逐條對照：
 
 | 項目 | 嘉立創下限 | 板上的值 | 結果 |
 |---|---|---|---|

@@ -23,7 +23,7 @@
 ;
 ; Why files and not ipc*: Allegro does have the ipc* SKILL family. An earlier
 ; version of this header said it did not; that was wrong (a live 23.1 session
-; had all 16 ipc* functions bound on 2026-08-21, and qtform uses
+; had all 16 ipc* functions bound, and qtform uses
 ; ipcBeginProcess on 17.4). ipc* starts a child process from Allegro, and a
 ; bridge has to reach into Allegro from outside.
 ;
@@ -42,7 +42,7 @@
 ; the recorded reason it would be "fixed" back.)
 ; -----------------------------------------------------------------------------
 ;
-; 2026-12-23  One Allegro owns the IO directory; the others stay out of it
+; One Allegro owns the IO directory; the others stay out of it
 ;     Two Allegro with one IO directory both claimed requests: measured
 ;     headless on 17.4, 20 requests were answered 5 by one and 15 by the other,
 ;     so an edit could land in whichever board was open there.
@@ -75,8 +75,8 @@
 ;     touches nothing. If request code closes the port, the next timer tick
 ;     stops the poller.
 ;
-; 2026-12-23  The IO directory moves from C:/SPB_Data/ccbridge into the user's
-;             profile: <USERPROFILE>/.ccbridge/<COMPUTERNAME>
+; The IO directory moves from C:/SPB_Data/ccbridge into the user's profile:
+; <USERPROFILE>/.ccbridge/<COMPUTERNAME>
 ;     [*] Per user, not a shared folder. Any account that can write req.il runs
 ;       SKILL as the user of this session, and C:/SPB_Data usually inherits
 ;       write access for every local account. A user profile does not, so the
@@ -96,16 +96,15 @@
 ;       harmless. The profile folder itself is never created here: a new
 ;       folder under a drive root inherits write access for other accounts.
 ;
-; 2026-09-19  v2: claim by rename before load; never stop polling on a
-;             cleanup failure
+; v2: claim by rename before load; never stop polling on a cleanup failure
 ;     [*] Claim by rename before load. A file that survives cleanup no longer
 ;       carries the watched name, so the re-run hazard that justified "stop
-;       polling" (2026-08-19, second entry) cannot occur. That mechanism is
+;       polling" (v1, the last entry below) cannot occur. That mechanism is
 ;       gone; its invariant, never run a request twice, is kept. A claim that
 ;       fails (renameFile raises: the file is held) or finds nothing
 ;       (renameFile returns nil) runs nothing and writes no response; the next
 ;       tick retries.
-;     [*] A stale req.il at load is still never executed (the 2026-08-19 rule
+;     [*] A stale req.il at load is still never executed (the v1 rule
 ;       below). If it cannot be deleted, the poller arms anyway and quarantines
 ;       that file by its modification time, because an unarmed poller cannot
 ;       recover on a machine where the file stays locked.
@@ -136,7 +135,7 @@
 ;       ccBridgeCopyInto reads only such a .out file. Anything else is refused
 ;       with one console message. The request path checks the name with
 ;       rexMatchp; the timer (retry-list sweep) uses string functions only.
-;     Measured headless on 17.4 (2026-09-19): after a runtime error unwinds
+;     Measured headless on 17.4: after a runtime error unwinds
 ;     out of load(), deleteFile on that file fails with "permission denied"
 ;     until gc(); with the error caught inside the request (the client's v2
 ;     wrapper) load returns t and the delete succeeds. renameFile raises
@@ -145,7 +144,7 @@
 ;     written through outfile ends its lines with CR LF, so clients must
 ;     normalise line ends before parsing resp.txt, resp.done or poller.state.
 ;
-; 2026-08-19  Arm the poller at load time, opted in per machine by a marker
+; v1: arm the poller at load time, opted in per machine by a marker
 ;     [*] The marker is not redundant. A copy of this file may be placed
 ;       on many machines, and ccbridge runs any SKILL file placed in req.il.
 ;       Arming unconditionally would open a code execution channel on
@@ -157,21 +156,21 @@
 ;       discarded before arming. v1: if it could not be discarded, do not arm,
 ;       because arming would run that request at startup, which is exactly
 ;       what must not happen. (v2 keeps "never run it" and arms anyway; see
-;       2026-09-19.)
-;     Verified: restarts on 2026-08-19 and 2026-08-20 both armed
-;     automatically, and the second discarded the req.il stuck the day before.
+;       the v2 entry above.)
+;     Verified: two restarts both armed automatically, and the second
+;     discarded a req.il that was already stuck before it.
 ;
-; 2026-08-19  Both deleteFile calls wrapped in errset; stop polling when the
-;             delete fails
+; v1: both deleteFile calls wrapped in errset; stop polling when the delete
+; fails
 ;     [*] errset alone would be worse than before: a req.il that was not
 ;       deleted would be picked up by the next poll and run again, forever.
 ;       So a failed delete called ccBridgeUnwatch() and printed what to do.
-;       (v2 replaces the mechanism, not the invariant; see 2026-09-19.)
+;       (v2 replaces the mechanism, not the invariant; see the v2 entry above.)
 ;     The unguarded deleteFile did fail in practice (the writer still held
 ;     the handle). The error escaped prog, left
 ;     ccBridgeBusy stuck at t and wrote no response, although the request
-;     had already run. On
-;     2026-08-19 the new path fired for real and behaved as designed:
+;     had already run.
+;     The new path has fired for real and behaved as designed:
 ;     response sent, busy cleared, polling stopped.
 ;
 ; Note: if you keep more than one copy of this file, keep them identical.

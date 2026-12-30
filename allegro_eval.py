@@ -22,8 +22,8 @@ that cannot be deleted afterwards can never run again. A v1 poller loads req.il
 in place; the client detects when v1 stops itself and says so.
 
 This file-plus-sendcmd path replaces an earlier ipcSkillProcess / fd-3 / fd-4
-attempt. Not because those names are missing -- probing a live 23.1 session on
-2026-08-21 found all 16 ipc* bound -- and not for lack of documentation
+attempt. Not because those names are missing -- probing a live 23.1 session
+found all 16 ipc* bound -- and not for lack of documentation
 either: the DFII IPC SKILL
 reference ships with the 17.4 install, and qtform (docs/qtform.md) uses
 ipcBeginProcess on 17.4. The reason is direction: ipc* spawns a child process
@@ -31,7 +31,7 @@ from Allegro, where a bridge has to reach inward.
 
 Step 4 is best effort, not the contract. allegro_sendcmd.exe picks a window by
 title and exits 0 whether or not Allegro ever acts on the message -- observed
-2026-09-07 dropping every command, including plain console commands needing no
+dropping every command, including plain console commands needing no
 SKILL, while the same commands typed by hand ran fine. What actually guarantees
 delivery is ccbridge.il's 700 ms poller, which picks req.il up regardless. Arm
 it (see the "enable" marker in ccbridge.il) and a dead sendcmd costs latency
@@ -42,7 +42,7 @@ Step 1 is gated by req_check: a SKILL error of the `(if(...))` kind can escape
 the SKILL side's errset. Since v2 the wrapper itself also puts an errset
 around the caller's code, so an ordinary runtime error no longer unwinds out
 of load() -- the unwind that left req.il held open and made ccbridge.il v1 stop
-its poller (measured headless on 17.4, 2026-09-19). A rejected request is
+its poller (measured headless on 17.4). A rejected request is
 never written or sent, and a rejection touches nothing in the IO directory.
 """
 
@@ -72,7 +72,7 @@ NO_WINDOW = bridge_io.NO_WINDOW
 # "" when there is none; never join a name onto that. Decided here, once: later on
 # powershell.exe may have created a profile folder that was missing.
 IO_DIR = bridge_io.default_iodir()
-OLD_IO_DIR = r"C:\SPB_Data\ccbridge"   # the default before 2026-12-23, for one diagnosis line
+OLD_IO_DIR = r"C:\SPB_Data\ccbridge"   # the default of older versions, for one diagnosis line
 SEQ_FILE = "seq.counter"
 REQ = "req.il"
 RESP = "resp.txt"
@@ -711,8 +711,7 @@ def diagnose_timeout(iodir: str, seq: str, sent: bool, timeout: float,
 
     It never states that ccbridge.il is not loaded: only a live STATUS_PROBE
     answer may speak about that. (The old "which means the file is not loaded"
-    branch sent a session hunting a healthy ccbridge.il on 2026-09-07 and again
-    on 2026-09-18.)
+    branch twice sent a session hunting a healthy ccbridge.il.)
     """
     if not iodir:
         return NO_IO_DIR
@@ -930,7 +929,7 @@ def evaluate(code: str, *, iodir: str = IO_DIR, timeout: float = 30.0,
 
     This docstring used to claim that a registered command runs inside an outer
     transaction Allegro rolls back, silently discarding every database write
-    made that way. That was the 2026-07-31 misdiagnosis that docs/limits.md
+    made that way. That was the misdiagnosis that docs/limits.md
     describes in its dbid:removed section: the dbid returned by one bridge call
     prints as dbid:removed on the next, which looks exactly like a rollback.
     Enumerating the design afterwards found all 8 objects still present, and

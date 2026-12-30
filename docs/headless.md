@@ -2,7 +2,7 @@
 
 不開視窗，也不經過 ccbridge，直接讓 `allegro.exe` 開板檔（PCB 的 `.brd`，或 APD 的 `.mcm`）、跑 SKILL、把輸出留在磁碟上。要一次對很多塊板子做回歸比對、螢幕鎖著、或 bridge 不通時，用這條路。
 
-內容來自實際的批次驗收。環境是 SPB 17.4（S024）、Windows 11、Windows PowerShell 5.1，對數塊大小不一的板子跑了多次，另外跑了隔離探測。APD 的部分是 2026-09-29 補上的，對一個 `.mcm` 複本跑過（見 [1.1](#11-apdmcm)）。17.2（S079）的部分是 2026-09-30 補上的：17.4 存的板 17.2 開不了，要先降版，見 [第 12 節](#12-在-172-上跑同一塊板先用-downrev-存成-172-格式)。
+內容來自實際的批次驗收。環境是 SPB 17.4（S024）、Windows 11、Windows PowerShell 5.1，對數塊大小不一的板子跑了多次，另外跑了隔離探測。APD 的部分是後來補上的，對一個 `.mcm` 複本跑過（見 [1.1](#11-apdmcm)）。17.2（S079）的部分也是後來補上的：17.4 存的板 17.2 開不了，要先降版，見 [第 12 節](#12-在-172-上跑同一塊板先用-downrev-存成-172-格式)。
 
 照抄程式碼之前，先知道它們驗證到哪裡：
 
@@ -75,14 +75,14 @@ allegro.exe -apd -product adv_package_designer_expert -nographic -readonly -s "<
 - 類別與子類別名稱不同：etch 類別是 `CONDUCTOR`，板框是 `SUBSTRATE GEOMETRY/DESIGN_OUTLINE`。第 5 節的 harness 骨架沒有處理這件事；受測程式或 harness 要自己用 `axlMapClassName("ETCH")`、`axlConductorTopLayer()`、`axlConductorBottomLayer()` 取得實際名稱，再用 `axlIsLayer` 過濾掉這塊設計沒有的層。
 - headless 拿到的產品等級可能和平常 GUI 用的不同。只驗證 SKILL、`pdf out`、film 這類基本功能時沒有差別；要驗證只有高階產品才有的功能，先確認授權。
 
-實測（2026-09-29）：對一個 `.mcm` 複本開檔，再由 harness 做六次 `pdf out`，都正常完成。
+實測：對一個 `.mcm` 複本開檔，再由 harness 做六次 `pdf out`，都正常完成。
 
 ## 2. 用 HOME 隔離啟動檔
 
 Allegro 靠 `HOME` 環境變數找 `~/pcbenv/allegro.ilinit`。常見的設定是使用者層級的 `HOME` 指向 Cadence 的資料夾（例如 `C:\SPB_Data`），所以平常用的 ilinit 在每次 headless 啟動時照跑。若 allegro.ilinit 是共用的啟動檔，下面兩件常見的事在無人值守的批次裡都是麻煩。
 
 1. 共用的 `allegro.ilinit` 可能載入額外的程式碼，或開出影響批次執行的對話框。受測版本沒有重新定義到的函式會沿用已載入的版本，測到的是兩個版本的混合。
-2. 載入 ccbridge。它的 IO 目錄在 `%USERPROFILE%\.ccbridge\<電腦名>`，不隨 `HOME` 改變。那裡有 `enable` 標記時，先啟動的 headless 行程會取得 `owner.lock`，但 `-nographic` 下計時器不會觸發（17.4 實測，2026-12-23），它佔著擁有權卻不處理請求，之後開的 GUI session 就不能武裝：60 秒內 headless 結束會自動接手（它不會更新 `poller.state`），超過就要在 GUI 打 `ccbridgewatch`。GUI 先開著時，headless 只會被拒絕武裝，不影響 GUI。沒有標記就不會自動輪詢，但額外載入的函式照樣會被載入。
+2. 載入 ccbridge。它的 IO 目錄在 `%USERPROFILE%\.ccbridge\<電腦名>`，不隨 `HOME` 改變。那裡有 `enable` 標記時，先啟動的 headless 行程會取得 `owner.lock`，但 `-nographic` 下計時器不會觸發（17.4 實測），它佔著擁有權卻不處理請求，之後開的 GUI session 就不能武裝：60 秒內 headless 結束會自動接手（它不會更新 `poller.state`），超過就要在 GUI 打 `ccbridgewatch`。GUI 先開著時，headless 只會被拒絕武裝，不影響 GUI。沒有標記就不會自動輪詢，但額外載入的函式照樣會被載入。
 
 解法是讓 launcher 只對 Allegro 子行程把 `HOME` 指到 `D:\work\runs\home`。APD 讀的是同一個 `~/pcbenv/allegro.ilinit`（隔離的 `pcbenv` 裡沒有 `apd.ilinit` 時），同樣的隔離照樣有效（實測）。這個目錄只放兩個檔：
 
@@ -498,7 +498,7 @@ Say "ROUND DONE $Tag $((Get-Date).ToString('yyyy-MM-dd HH:mm:ss'))"
 - 參數全從環境變數讀：`HL_CODE`、`HL_EXPECT`、`HL_LOG`、`HL_TAG`，以及有給 `-GuardDrive` 時才有的 `HL_GUARD`。
 - 先記 `axlGetDrawingName()`，不是預期的複本就中止。板子沒開成功時是未命名的設計，很多 axl 函式會靜靜回 nil，看起來像跑完了。
 - 受測程式碼用絕對路徑重新載入，順序照 `allegro.ilinit`。console 印出 `function X redefined` 是正常的。同一個 session 也可以先載舊版跑一次、再載新版跑一次，做 A/B 比對。
-- 原本這裡建議把 `axlMeterCreate`、`axlMeterUpdate`、`axlMeterDestroy`、`axlHttp` 換成空函式，以免 `-nographic` 下卡住。之後的實測推翻了這個做法：`putd` 換不掉 axl 內建函式（回 nil，或報 `given function is internal and can not be redefined`），變數指派只影響經由變數呼叫的程式（骨架註解也這樣寫），所以下面骨架裡的 `hl_stub_interactive` 對這四支不起作用；`axlMeter*` 在 `-nograph` 下實測照常運作、不會卡（17.4 S024／25.1，2026-11）。要攔截內建函式的呼叫，改用 shim 換掉受測檔的呼叫點，見 `allegro_cookbook(topic="test")`。
+- 原本這裡建議把 `axlMeterCreate`、`axlMeterUpdate`、`axlMeterDestroy`、`axlHttp` 換成空函式，以免 `-nographic` 下卡住。之後的實測推翻了這個做法：`putd` 換不掉 axl 內建函式（回 nil，或報 `given function is internal and can not be redefined`），變數指派只影響經由變數呼叫的程式（骨架註解也這樣寫），所以下面骨架裡的 `hl_stub_interactive` 對這四支不起作用；`axlMeter*` 在 `-nograph` 下實測照常運作、不會卡（17.4 S024／25.1）。要攔截內建函式的呼叫，改用 shim 換掉受測檔的呼叫點，見 `allegro_cookbook(topic="test")`。
 - 入口呼叫包在 `errset(... t)` 裡，失敗時把 `errset.errset` 寫進 log。
 - 故障注入用 `putd('someFunction nil)`。之後呼叫到它的地方會直接出錯，拿來測錯誤路徑。
 - 有 `HL_GUARD` 時，呼叫前後各查一次 `isDir(HL_GUARD)`，呼叫前就連得到就中止；沒有時在 log 與 console 各寫一行 `WARNING`，表示這次略過防護。
@@ -812,7 +812,7 @@ D:\work\runs\launch.ps1 -BoardDir 'D:\work\runs\<board>_172' -Tag base -CodeDir 
 
 `run_set.ps1` 與 `round.ps1` 會轉交 `-GuardDrive`，但目前不會轉交 `-Exe`。要用它們跑 17.2，得先替這兩支腳本加上這個參數，或直接呼叫 launcher。
 
-同一塊板在 17.2 與 17.4 上量到的 SKILL 行為相同（2026-09-30）：
+同一塊板在 17.2 與 17.4 上量到的 SKILL 行為相同：
 
 | 項目 | 兩版的結果 |
 |---|---|

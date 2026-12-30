@@ -118,7 +118,7 @@ myForm = qtfOpen("<.ui 路徑>" 'myCallback)
 
 ### 子行程會繼承 SKILL 開著的檔案
 
-`ipcBeginProcess` 的子行程會繼承 Allegro 當下開著的檔案 handle。在 `outfile` 寫到一半時呼叫 `qtfOpen`，那個檔案在表單關閉之前都刪不掉、也寫不進去。在 ccbridge 請求裡呼叫也會這樣：ccbridge.il v1 執行請求時 `poport` 導向 `out.tmp`，`req.il` 也正被 `load`，結果 Allegro 指令視窗印出 `ccbridge: req.il could not be deleted -- polling stopped`，下一個請求就卡住了（2026-09-16 實測）。v2 被繼承的是這次請求的 `run-<session>-<n>.il` 與 `.out`，它們進入重試清單，子行程結束後清掉，輪詢照常（見 [limits.md](limits.md) 第 10 條）。表單關閉後，handle 隨子行程結束而釋放。
+`ipcBeginProcess` 的子行程會繼承 Allegro 當下開著的檔案 handle。在 `outfile` 寫到一半時呼叫 `qtfOpen`，那個檔案在表單關閉之前都刪不掉、也寫不進去。在 ccbridge 請求裡呼叫也會這樣：ccbridge.il v1 執行請求時 `poport` 導向 `out.tmp`，`req.il` 也正被 `load`，結果 Allegro 指令視窗印出 `ccbridge: req.il could not be deleted -- polling stopped`，下一個請求就卡住了（實測）。v2 被繼承的是這次請求的 `run-<session>-<n>.il` 與 `.out`，它們進入重試清單，子行程結束後清掉，輪詢照常（見 [limits.md](limits.md) 第 10 條）。表單關閉後，handle 隨子行程結束而釋放。
 
 這種情境改用 `axlShellPost("你註冊的指令")`，讓表單在當前流程結束後才開。
 
@@ -144,7 +144,7 @@ Cadence 的 IPC SKILL 參考文件說明，資料處理函式在 SKILL 的 top l
 
 ### `ipc*` 函式的出處
 
-- 在 23.1 的執行中 session 用 `getd()` 逐一探測，16 個都有繫結（2026-08-21）。
+- 在 23.1 的執行中 session 用 `getd()` 逐一探測，16 個都有繫結。
 - Cadence 的 IPC SKILL 參考文件隨 17.4 安裝在安裝目錄的文件資料夾裡。那是 DFII 版本的文件，Allegro X 25.1 的文件集不包含它。
 
 ---
@@ -153,7 +153,7 @@ Cadence 的 IPC SKILL 參考文件說明，資料處理函式在 SKILL 的 top l
 
 環境：Allegro 17.4-2019 S024，Cadence 內建範例 `Cadence_Demo.brd`（374 條 net，暫存複本），Python 3.13.5，PySide6-Essentials 6.11.2，Windows 11。
 
-### 2026-09-16：原型
+### 原型
 
 | 項目 | 結果 |
 |---|---|
@@ -175,7 +175,7 @@ Cadence 的 IPC SKILL 參考文件說明，資料處理函式在 SKILL 的 top l
 | 寫入 `"abc\n"` 後 `ipcReadProcess(cid 3)` | `"echo:abc\r\n"` |
 | `ipcKillProcess` 之後 `ipcReadProcess(cid 0)` | `nil` |
 
-### 2026-09-17：本次測試的程式版本
+### 從 repo 載入的程式：handler 與 poll 模式
 
 所有 SKILL 與 host 都從 repo 的 `qtform/` 載入，表單透過 ccbridge 以 `axlShellPost` 開啟。
 
@@ -188,7 +188,7 @@ Cadence 的 IPC SKILL 參考文件說明，資料處理函式在 SKILL 的 top l
 | `python -m unittest discover -s qtform/tests -v` | 11 項通過 |
 | `req_check.check_file(<file>, protocol=False)` | 有命中，但都是已知誤報：`cond`／`case` 子句以函式呼叫或字串開頭、`let` 的初值寫法。這些程式都在上面的實機測試裡跑過 |
 
-### 2026-09-17：審查後修正的 host
+### 審查後修正的 host
 
 審查 `.py` 的變更後，host 改了四處：
 - 寫入 stdout 改到獨立 thread；
@@ -205,7 +205,7 @@ Cadence 的 IPC SKILL 參考文件說明，資料處理函式在 SKILL 的 top l
 | 結束 Allegro（`axlShellPost("skill axlOSExit(0)")`） | 沒有殘留的 host 或 `cdsServIpc` |
 | `python -m unittest discover -s qtform/tests -v` | 16 項通過。新增 5 項，其中 4 項（互斥單選鈕、去抖動取消、清單清除、stdout 無人讀取時仍能結束）拿去跑修正前的 host 都會失敗 |
 
-### 2026-09-18：示範換清單時清掉高亮
+### 示範換清單時清掉高亮
 
 審查時指出：host 換掉清單項目時封鎖了 widget 的訊號，SKILL 收不到 `selectionChanged`，所以選取消失了，高亮卻還留在板子上。`nbApplyFilter` 現在會在送出新清單前先呼叫 `nbClearHighlight`；改過濾字串與按 Reload nets 都走這個函式。
 
@@ -220,9 +220,9 @@ Cadence 的 IPC SKILL 參考文件說明，資料處理函式在 SKILL 的 top l
 
 高亮是否真的從畫面上消失，沒有截圖確認。`axlIsHighlighted` 只回報永久高亮，示範用的是暫時高亮，所以查詢結果高亮前後都是 `nil`，不能拿來判斷。上面的證據是 `nbForm->hl` 與送出的訊息順序：`("set" "status" "")` 只會在 `nbClearHighlight` 對記錄中的 net 呼叫過 `axlDehighlightObject` 之後才送出。
 
-### 2026-09-30：示範板上的截圖與高亮
+### 示範板上的截圖與高亮
 
-[配套工具](companion-tools.md)的截圖是在 Allegro 17.4 上、以 Cadence 隨附的示範板 `demo.brd` 的複本拍的（2026-12 起只保留 Net Browser 視窗那一塊，檔名是 `qt-net-browser.png`）。表單由 bridge 的請求 `axlShellPost("qtnets")` 開啟，過濾 `ADDR*` 得到 11 條 net（共 53 條）。
+[配套工具](companion-tools.md)的截圖是在 Allegro 17.4 上、以 Cadence 隨附的示範板 `demo.brd` 的複本拍的（只保留 Net Browser 視窗那一塊，檔名是 `qt-net-browser.png`）。表單由 bridge 的請求 `axlShellPost("qtnets")` 開啟，過濾 `ADDR*` 得到 11 條 net（共 53 條）。
 
 同一次也重試了高亮。把這 11 條 net 交給 `nbHighlight`，表單回報 `highlighted 11 net(s)`，`nbForm->hl` 也是對的，但畫面上看不出任何差異。改高亮 `GND`，以及用 `axlHighlightObject` 高亮以 `axlSelectByName("REFDES" …)` 選到的零件，畫面同樣沒有變化。原因未查明，所以「高亮真的顯示在畫面上」仍然沒有截圖確認，上一節的判斷依據（`nbForm->hl` 與訊息順序）不變。
 

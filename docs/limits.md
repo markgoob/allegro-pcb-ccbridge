@@ -9,7 +9,7 @@
 7. **interactive 命令內不要用 `axlShell`** 呼叫其他 interactive 命令（巢狀不支援，Cadence 官方文件明確警告）。
 8. Allegro 正在執行互動命令時，請求可能等到命令結束才處理，也可能立刻執行（例如 SKILL 停在 `axlEnterPoint` 時）；卡在 `shilite` 這類命令時，寫入可能被拒絕而且不報錯。寫入後要檢查回傳值並讀回確認，見 `allegro_cookbook(topic="shellpost")`。
 9. `.il` 檔請保持純 ASCII。`allegro.ilinit` 可能混有非 ASCII 位元組，任何工具重寫它都可能損毀 — 修改請用 byte-safe append。
-10. **請求裡要開子行程，改送 `axlShellPost`**（`ipcBeginProcess`，包括 `qtfOpen`）。執行請求時 `poport` 導向這次請求的 `run-<session>-<n>.out`，被取得的請求檔 `run-<session>-<n>.il` 也還開著，子行程會繼承這兩個 handle。ccbridge.il v1 在這種情況下刪不掉 `req.il`，於是停止輪詢（2026-09-16 實測）。v2 只會延後子行程自己那兩個 `run-*` 檔的刪除：它們進入重試清單（graves），子行程結束後約 11 秒內清掉，通道照常運作。表單仍然建議送 `axlShellPost("你註冊的指令")`，讓子行程在請求結束後才啟動，輸出也不會混進請求的 OUTPUT。
+10. **請求裡要開子行程，改送 `axlShellPost`**（`ipcBeginProcess`，包括 `qtfOpen`）。執行請求時 `poport` 導向這次請求的 `run-<session>-<n>.out`，被取得的請求檔 `run-<session>-<n>.il` 也還開著，子行程會繼承這兩個 handle。ccbridge.il v1 在這種情況下刪不掉 `req.il`，於是停止輪詢（實測）。v2 只會延後子行程自己那兩個 `run-*` 檔的刪除：它們進入重試清單（graves），子行程結束後約 11 秒內清掉，通道照常運作。表單仍然建議送 `axlShellPost("你註冊的指令")`，讓子行程在請求結束後才啟動，輸出也不會混進請求的 OUTPUT。
 
 ## ⚠ `dbid:removed` 是 stale handle，不等於物件被刪除
 
@@ -17,7 +17,7 @@
 
 **每次 bridge 呼叫是獨立的 SKILL 執行，dbid 不跨呼叫存活。** 上一次呼叫回傳的 dbid，下一次印出來會是 `dbid:removed` — 這代表 **handle 失效**，不能據此判斷物件還在不在（物件真的被刪掉時也會印成這樣），要用鍵值重查。
 
-這個陷阱極容易誤導：看起來像是寫入被復原了。2026-07-31 初次除錯時就因此誤判，實際列舉後發現 8 個物件全都在。
+這個陷阱極容易誤導：看起來像是寫入被復原了。初次除錯時就因此誤判，實際列舉後發現 8 個物件全都在。
 
 要跨呼叫指涉物件，**用可重查的鍵值（座標、net 名稱、property），或用 selection API 重新抓**：
 

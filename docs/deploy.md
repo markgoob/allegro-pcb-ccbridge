@@ -28,7 +28,7 @@ IO 目錄裡的其餘檔案（`req.il`、`run-*`、`resp.txt`、`resp.done`、`p
 
 ## 從舊的 IO 目錄升級
 
-2026-12-23 以前的版本把 IO 目錄寫死在 `C:\SPB_Data\ccbridge`，那裡通常沿用寬鬆的繼承權限，同一台電腦的其他帳號也寫得進去。升級時 Python 端與 `ccbridge.il` 要一起換，只換一邊的話，兩邊看的是不同的目錄，請求會逾時。順序是：
+舊版把 IO 目錄寫死在 `C:\SPB_Data\ccbridge`，那裡通常沿用寬鬆的繼承權限，同一台電腦的其他帳號也寫得進去。升級時 Python 端與 `ccbridge.il` 要一起換，只換一邊的話，兩邊看的是不同的目錄，請求會逾時。順序是：
 
 1. 刪掉舊的 `C:\SPB_Data\ccbridge\enable`，舊版就不會再自動武裝。
 2. 更新 repo（`git pull`），再用新的 `skill/ccbridge.il` 換掉 SKILL 載入路徑裡的那一份，所有副本都要換。
@@ -69,7 +69,7 @@ Get-ChildItem -Force $io  # 應該沒有不是你放的檔案
 
 `allegro_sendcmd.exe` 靠視窗標題找 Allegro，**不管 Allegro 有沒有真的處理，它都 exit 0**。整支 exe 只有一句錯誤訊息 `ERROR: No Allegro found.`；沒印出那句，只代表它比對到了某個標題含 `Allegro` 的視窗，不代表訊息被執行。
 
-2026-09-07 在 SPB 17.4 實測到它整個失效：exit 0、沒有錯誤、連 `set` 這種不需要 SKILL 的普通 console 命令都不生效 —— 但同一條命令使用者手打就會動。排除過安裝路徑（`find_sendcmd()` 本來就先問執行中的行程，解析結果與 live `allegro.exe` 相符）、同 PID 內四個標題叫 `allegro` 的隱形 Qt 視窗搶匹配（全部改名重測，沒有變化）、提權與 session 不符、modal 對話框卡住。原因仍未證實：2026-10-12 的後續實測中，同一條命令在 17.2 照常執行，17.4 的 Qt 視窗看來沒有處理 WM_COPYDATA 的接收端，不過這是從「沒有效果」推論的，細節見 `allegro_cookbook(topic="shellpost")`。
+在 SPB 17.4 實測到它整個失效：exit 0、沒有錯誤、連 `set` 這種不需要 SKILL 的普通 console 命令都不生效 —— 但同一條命令使用者手打就會動。排除過安裝路徑（`find_sendcmd()` 本來就先問執行中的行程，解析結果與 live `allegro.exe` 相符）、同 PID 內四個標題叫 `allegro` 的隱形 Qt 視窗搶匹配（全部改名重測，沒有變化）、提權與 session 不符、modal 對話框卡住。原因仍未證實：後續實測中，同一條命令在 17.2 照常執行，17.4 的 Qt 視窗看來沒有處理 WM_COPYDATA 的接收端，不過這是從「沒有效果」推論的，細節見 `allegro_cookbook(topic="shellpost")`。
 
 **真正負責送達的是 `ccbridge.il` 的 700 ms 輪詢器** —— 它不看 sendcmd 有沒有送到，時間到就撿走 `req.il`。前提是輪詢器已武裝、Allegro 正在處理視窗訊息（見 [limits.md](limits.md) 第 2 條）、busy 沒有卡住，而且 client 逾時前沒有撤回請求（見 [bridge-v2.md](bridge-v2.md) 的「殘留風險與信任邊界」）。武裝之後 sendcmd 失效只是變慢，不是整條橋斷掉；驗收時 `allegro_eval.py --ping`（不加 `--no-send`）在 sendcmd 全死的狀態下照樣回 `("pong" ...)`。
 

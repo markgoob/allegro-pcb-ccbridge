@@ -84,7 +84,7 @@ PID=<十進位 PID>
 
 這樣設計是因為「一律 Yes」分不出兩種情況：一種是被砍掉的 Allegro 留下的鎖，另一種是別人正在編輯同一片板子。後者按 Yes 就會變成兩邊同時修改。
 
-**為什麼整個家族一起比。** APD 實際上是 `allegro.exe -apd` 在跑，headless 實測它寫的鎖檔是 `PROGRAM=apd`（GUI 推論相同），和行程名稱 `allegro` 對不上。2026-12-23 以前的版本要求兩個名稱相同，上鎖的 APD 還開著也會被判成殘留。SiP 這類產品的行程名稱與 `PROGRAM` 沒有實測過，所以寧可多回報。
+**為什麼整個家族一起比。** APD 實際上是 `allegro.exe -apd` 在跑，headless 實測它寫的鎖檔是 `PROGRAM=apd`（GUI 推論相同），和行程名稱 `allegro` 對不上。舊版要求兩個名稱相同，上鎖的 APD 還開著也會被判成殘留。SiP 這類產品的行程名稱與 `PROGRAM` 沒有實測過，所以寧可多回報。
 
 **為什麼別的 Allegro 在跑時不覆寫。** 透過對話框覆寫鎖之後，`.lck` 的內容不會改寫成新的 PID（下方 L4、L6）。這時正在編輯的 Allegro 握著的是一份看起來過期的鎖，從鎖檔看不出板子還開著。代價是同時開著別的 Allegro 時，鎖檔對話框一律留給人按。
 
@@ -92,13 +92,13 @@ PID=<十進位 PID>
 
 **Allegro 17.4 什麼時候會跳這個對話框，實測結果並不一致：**
 
-| 日期 | 鎖檔狀態 | 結果 |
+| 測試 | 鎖檔狀態 | 結果 |
 |---|---|---|
-| 2026-09-16 | HOST 是本機；PID 屬於一個剛被 Stop-Process 結束的 Allegro | **有**跳對話框（當時沒有查這個 PID 是否已被別的行程重用） |
-| 2026-09-17（下方 L3） | HOST 是本機；PID 屬於一個 Stop-Process 結束的 Allegro；啟動前確認沒有任何 Allegro 在跑（同樣沒有查這個 PID 是否被別的行程使用） | **沒有**跳對話框，Allegro 直接把鎖改寫成自己的 PID |
-| 2026-09-17（下方 L4） | HOST 是本機；PID 指向一個活著的 PowerShell 行程 | 有跳對話框 |
-| 2026-09-17（下方 L5） | HOST 是本機；PID 屬於 L4 用的 PowerShell，約 3 小時前已結束（啟動時沒有查這個 PID） | **沒有**跳對話框，Allegro 直接把鎖改寫成自己的 PID |
-| 2026-09-17（下方 L6） | HOST 是本機；PID 屬於 L5 那個被 Stop-Process 結束的 Allegro，約 2 分鐘前結束；啟動後約 1 分鐘查這個 PID，沒有任何行程 | **有**跳對話框 |
+| L1 之前的一次 | HOST 是本機；PID 屬於一個剛被 Stop-Process 結束的 Allegro | **有**跳對話框（當時沒有查這個 PID 是否已被別的行程重用） |
+| 下方 L3 | HOST 是本機；PID 屬於一個 Stop-Process 結束的 Allegro；啟動前確認沒有任何 Allegro 在跑（同樣沒有查這個 PID 是否被別的行程使用） | **沒有**跳對話框，Allegro 直接把鎖改寫成自己的 PID |
+| 下方 L4 | HOST 是本機；PID 指向一個活著的 PowerShell 行程 | 有跳對話框 |
+| 下方 L5 | HOST 是本機；PID 屬於 L4 用的 PowerShell，約 3 小時前已結束（啟動時沒有查這個 PID） | **沒有**跳對話框，Allegro 直接把鎖改寫成自己的 PID |
+| 下方 L6 | HOST 是本機；PID 屬於 L5 那個被 Stop-Process 結束的 Allegro，約 2 分鐘前結束；啟動後約 1 分鐘查這個 PID，沒有任何行程 | **有**跳對話框 |
 
 原因沒有查明。原本推測「Allegro 只在 PID 對應的行程還存在時才詢問」，但 L6 在 PID 已查無行程時仍然跳了對話框，這個推測站不住；由另一個正在執行的 Allegro 持有鎖的情況也沒有測。所以腳本不假設 Allegro 的行為，兩種殘留鎖（PID 不存在、PID 被 Allegro 家族以外的程式重用）都判定為可以覆寫。
 
@@ -124,7 +124,7 @@ PID=<十進位 PID>
 
 其他 SPMHDB 代碼的提示照舊只回報、不動。
 
-加入這條規則之前，碰到這個提示時腳本會在 240 秒後以 exit 3 結束，每次都要人去按。2026-10-12 用腳本在 17.2 開板時碰到 `#32770` 版本，舊規則對不上（OCR 讀成 `disa ㄖ ed`，按鈕又是 `確定`），逾時 exit 3，最後由人手動按掉，因此補上 `#32770` 的讀法。
+加入這條規則之前，碰到這個提示時腳本會在 240 秒後以 exit 3 結束，每次都要人去按。之後用腳本在 17.2 開板時碰到 `#32770` 版本，舊規則對不上（OCR 讀成 `disa ㄖ ed`，按鈕又是 `確定`），逾時 exit 3，最後由人手動按掉，因此補上 `#32770` 的讀法。
 
 ### `#32770` 對話框只套用 SPMHDB-212
 
@@ -153,7 +153,7 @@ PID=<十進位 PID>
   2. 反轉顏色（Allegro 是深底淺字，OCR 讀不好），放大 2 倍。
   3. 交給 `Windows.Media.Ocr` 辨識。
   4. 暫存 PNG 用完即刪。
-- **怎麼按。** Qt 對話框：以 OCR 得到的按鈕文字位置換算成視窗座標，用 `PostMessage` 送出 `WM_LBUTTONDOWN`／`WM_LBUTTONUP`，不會移動使用者的滑鼠。`#32770` 對話框：對按鈕的父視窗 `PostMessage` 一個 `WM_COMMAND`（`BN_CLICKED`，帶該按鈕自己的 control id 與 handle）。id 是讀出來的，不假設：只有一個 OK 鈕的 MessageBox（`MB_OK`），那顆鈕的 id 是 2（`IDCANCEL`），不是 1。2026-10-12 測試 N1、N7 的輸出與 17.2 實機（L11）都讀到 2；OK／Cancel 兩個鈕時 OK 的 id 是 1（變異測試時觀察到）。測試只檢查有讀出 id，不檢查是哪個值。
+- **怎麼按。** Qt 對話框：以 OCR 得到的按鈕文字位置換算成視窗座標，用 `PostMessage` 送出 `WM_LBUTTONDOWN`／`WM_LBUTTONUP`，不會移動使用者的滑鼠。`#32770` 對話框：對按鈕的父視窗 `PostMessage` 一個 `WM_COMMAND`（`BN_CLICKED`，帶該按鈕自己的 control id 與 handle）。id 是讀出來的，不假設：只有一個 OK 鈕的 MessageBox（`MB_OK`），那顆鈕的 id 是 2（`IDCANCEL`），不是 1。測試 N1、N7 的輸出與 17.2 實機（L11）都讀到 2；OK／Cancel 兩個鈕時 OK 的 id 是 1（變異測試時觀察到）。測試只檢查有讀出 id，不檢查是哪個值。
 - **按了沒有反應怎麼辦。** 兩種按法都不會回報成敗，只能靠下一輪輪詢看對話框還在不在。還在就再按，同一個視窗、同一條規則最多按 3 次；第 3 次之後仍開著就印一次 `STUCK`，不再按。次數只看視窗 handle 與規則名稱、不看文字，因為 Qt 對話框的 OCR 文字每次讀都可能有些微差異；某一輪輪詢看到視窗不見了，它的次數與 `STUCK` 記號就一起清掉，之後就算有新的對話框拿到同一個 handle，也從第 1 次算起；但若對話框關掉、新的同規則對話框又拿到同一個 handle，而兩件事都發生在兩輪輪詢之間（約 1 到 2.5 秒），腳本看不出差別，新的對話框會接續舊的次數，可能少按幾次就 `STUCK`。逾時時再列一次視窗，只為了確認按過的對話框還在不在：還開著就算成沒處理的對話框（exit 3），不論有沒有到 `STUCK`，所以最後一次按鍵剛好落在逾時前也一樣。這一步不會讀取或處理新出現的對話框，逾時前一刻才出現、還沒被輪詢看到的對話框仍可能得到 exit 2，和以前一樣。以前沒有這些處理：被忽略的按鍵會一直重按，逾時時那個對話框又不算「沒處理」，結果是 exit 2，看起來像單純逾時。
 
 ## 限制
@@ -190,7 +190,7 @@ T1–T7 在暫存資料夾寫假的 `.lck`，以 `-LockDecisionOnly` 呼叫腳�
 | T8d | 標題含 `x.brd`，`-DesignName x*.brd` | `False` |
 | T8e | 標題含 `: `，沒給 `-DesignName` | `True` |
 | T8f | 標題只有 `Allegro PCB Designer`，沒給 `-DesignName` | `False` |
-| T9a | 2026-10-01 實機讀到的 SPMHDB-212 OCR 文字（含 `WARNlNG` 等辨識錯字；非 ASCII 雜訊換成 ASCII） | `product tier notice` |
+| T9a | 實機讀到的 SPMHDB-212 OCR 文字（含 `WARNlNG` 等辨識錯字；非 ASCII 雜訊換成 ASCII） | `product tier notice` |
 | T9b | 同上，代碼讀成 `SPMHDB- 212` | `product tier notice` |
 | T9c | 同樣的提示文字，但代碼是 `SPMHDB-213` | `NONE` |
 | T9d | 代碼是 `SPMHDB-212`，但內容是其他錯誤訊息 | `NONE` |
@@ -281,15 +281,15 @@ T11 的文字跟 T9 的三案相同，只是當作從指定 class 的視窗用 O
 
 N8–N10 替身加上的控制項 id 是 1000。第一次用 4（`IDRETRY`）時，`Edit` 一建立，MessageBox 自己就隱藏了（失去 `WS_VISIBLE`），替身的檢查發現控制項不可見，N9、N10 在監看腳本開始前就失敗；`ComboBox` 用 4 沒有這個現象。
 
-46／46 通過（2026-10-12）。T1–T9 的 26 案 2026-10-01 起即通過，T9m、T10、N1–N7 是這次新增的。另外做了變異測試，把腳本改壞後重跑，以下每一種都至少有一案失敗：拿掉「只有一顆按鈕」的檢查（T10e、T10g、N2）、讓非 Native 規則也能在 `#32770` 作答（T10k、T10l）、把核取方塊算成一般按鈕（N6）、不看啟用狀態（N5）、不看可見性（N7）。T8a、T8b、T8d 是審查時指出的問題：舊版用 `-like "*$DesignName*"`，會把方括號與星號當成萬用字元，這三案的結果都會相反。
+46／46 通過。T1–T9 的 26 案先前就已通過，T9m、T10、N1–N7 是這次新增的。另外做了變異測試，把腳本改壞後重跑，以下每一種都至少有一案失敗：拿掉「只有一顆按鈕」的檢查（T10e、T10g、N2）、讓非 Native 規則也能在 `#32770` 作答（T10k、T10l）、把核取方塊算成一般按鈕（N6）、不看啟用狀態（N5）、不看可見性（N7）。T8a、T8b、T8d 是審查時指出的問題：舊版用 `-like "*$DesignName*"`，會把方括號與星號當成萬用字元，這三案的結果都會相反。
 
-61／61 通過（2026-10-13，86 秒）。T10m–T10r、T11、N8–N10 是這次新增的。變異測試的做法同上，以下每一種都至少有一案失敗：刪掉 `Find-OcrRule` 裡的 `#32770` 防線（T11a–T11c；之前刪掉這條，46 案照樣全過）、`Get-NativeButton` 不看其他控制項（T10n、T10o、T10p、T10r、N8、N10）、`Read-NativeDialog` 不記錄其他控制項（N8、N10，只有替身測得到）、唯讀判斷忽略 `ES_READONLY`（T10p、N10）、唯讀的 `Edit` 也不放行（T10q、N9）。主迴圈改回直接呼叫 `Find-Rule`、不經 `Find-OcrRule` 時，沒有任何一案失敗：T11 測的是判斷本身，主迴圈有沒有呼叫它，沒有測試涵蓋。
+61／61 通過（86 秒）。T10m–T10r、T11、N8–N10 是這次新增的。變異測試的做法同上，以下每一種都至少有一案失敗：刪掉 `Find-OcrRule` 裡的 `#32770` 防線（T11a–T11c；之前刪掉這條，46 案照樣全過）、`Get-NativeButton` 不看其他控制項（T10n、T10o、T10p、T10r、N8、N10）、`Read-NativeDialog` 不記錄其他控制項（N8、N10，只有替身測得到）、唯讀判斷忽略 `ES_READONLY`（T10p、N10）、唯讀的 `Edit` 也不放行（T10q、N9）。主迴圈改回直接呼叫 `Find-Rule`、不經 `Find-OcrRule` 時，沒有任何一案失敗：T11 測的是判斷本身，主迴圈有沒有呼叫它，沒有測試涵蓋。
 
-64／64 通過（2026-10-13）。N11–N13 是這次新增的。加上按鍵次數上限之前的版本，N11、N12 會以 exit 2 結束、也沒有 `STUCK`，因此會失敗。變異測試：拿掉逾時前再列一次視窗的檢查（N11–N13 失敗，都變成 exit 2）、視窗消失時不清掉次數（N13 失敗，只按 3 次就 `STUCK`）。按鍵次數的計算與 `STUCK` 在 Qt 路徑上另有一份程式，離線測試做不到 OCR，所以那一份沒有測試涵蓋，N11–N13 只測到 `#32770` 那一份。
+64／64 通過。N11–N13 是這次新增的。加上按鍵次數上限之前的版本，N11、N12 會以 exit 2 結束、也沒有 `STUCK`，因此會失敗。變異測試：拿掉逾時前再列一次視窗的檢查（N11–N13 失敗，都變成 exit 2）、視窗消失時不清掉次數（N13 失敗，只按 3 次就 `STUCK`）。按鍵次數的計算與 `STUCK` 在 Qt 路徑上另有一份程式，離線測試做不到 OCR，所以那一份沒有測試涵蓋，N11–N13 只測到 `#32770` 那一份。
 
-84／84 通過（2026-12-23）。T12、T13 是這次新增的，舊版腳本跑這 20 案時有 15 案失敗，其中 14 案把還不能確定的鎖判成 `OVERRIDE`。變異測試：拿掉行程名稱或 `PROGRAM` 的家族比對、PID 的數字與 0 檢查、`.exe` 的處理、「查無行程」以外的錯誤判斷、別的 Allegro 的檢查與它的錯誤處理，每一種都至少有一案失敗。主迴圈和 `-LockDecisionOnly` 呼叫同一個 `Get-LockDecision`，實機結果見下方 L17–L19。
+84／84 通過。T12、T13 是這次新增的，舊版腳本跑這 20 案時有 15 案失敗，其中 14 案把還不能確定的鎖判成 `OVERRIDE`。變異測試：拿掉行程名稱或 `PROGRAM` 的家族比對、PID 的數字與 0 檢查、`.exe` 的處理、「查無行程」以外的錯誤判斷、別的 Allegro 的檢查與它的錯誤處理，每一種都至少有一案失敗。主迴圈和 `-LockDecisionOnly` 呼叫同一個 `Get-LockDecision`，實機結果見下方 L17–L19。
 
-### 實機（2026-09-17）
+### 實機
 
 | 次序 | 做法 | 結果 |
 |---|---|---|
@@ -302,23 +302,23 @@ N8–N10 替身加上的控制項 id 是 1000。第一次用 4（`IDRETRY`）時
 
 L1–L4 與 L6 結束後，`%TEMP%` 都沒有殘留的 `allegro_dialog_*.png`（L5 沒有查）。
 
-### 實機（2026-09-18，改成逐字比對之後）
+### 實機（改成逐字比對之後）
 
 | 次序 | 做法 | 結果 |
 |---|---|---|
 | L7 | 同一塊暫存板，沒有鎖檔，`-DesignName Cadence_Demo.brd` | 腳本沒有看到任何對話框，啟動約 56 秒後 `READY`。結束後沒有殘留的 `allegro_dialog_*.png` |
 
-### 實機（2026-10-01，SPMHDB-212 規則）
+### 實機（SPMHDB-212 規則）
 
 環境同上，但板子是一份設計檔的複本（17.2 版，下表以 `<board>.brd` 代稱），以 `allegro.exe -designer` 開啟。
 
 | 次序 | 做法 | 結果 |
 |---|---|---|
-| L8 | 加規則前的版本 | `HANDLED release update -> Yes`，接著回報 `DIALOG 'Allegro PCB Designer': ... WARNlNG(SPMHDB-212): Design features are disabled ... OK`，240 秒後 exit 3（同一天兩次） |
+| L8 | 加規則前的版本 | `HANDLED release update -> Yes`，接著回報 `DIALOG 'Allegro PCB Designer': ... WARNlNG(SPMHDB-212): Design features are disabled ... OK`，240 秒後 exit 3（兩次） |
 | L9 | 對話框仍開著時，改用加了規則的版本監看同一個 Allegro | `HANDLED product tier notice -> OK`，接著 `READY 'Allegro PCB Designer: <board>.brd ...'`，exit 0。結束 Allegro 後，板子的 SHA-256 與開啟前相同，`allegro.jrl` 仍是 0 行；`%TEMP%` 沒有殘留的 `allegro_dialog_*.png` |
 | L10 | 加上「唯一按鈕」防呆後的版本，重新從啟動開始監看同一塊板子複本 | `HANDLED release update -> Yes`、`HANDLED product tier notice -> OK`，68 秒後 `READY`、exit 0。板子 SHA-256 不變，`%TEMP%` 沒有殘留的 `allegro_dialog_*.png` |
 
-### 實機（2026-10-12，`#32770` 讀法）
+### 實機（`#32770` 讀法）
 
 同一塊 `<board>.brd`（17.2 版）的新複本，每次啟動前重新複製，以 `allegro.exe -designer` 開啟。`HOME` 指向隔離的資料夾，裡面的 `allegro.ilinit` 什麼都不載入（沒有 ccbridge，也沒有其他設定）。本節依監看腳本的版本分成三組：L11、L12 用第一版腳本（加上 `#32770` 讀法），L13、L14 用第二版腳本（再加上「控制項裡既沒有文字也沒有 Button、改用 OCR 讀的 `#32770` 只回報」），L15、L16 用第三版腳本（再加上按鍵次數上限、`STUCK` 與逾時前的檢查）。L11 到 L14 都沒有走到那條只回報的路徑。看到 `READY` 後以 Stop-Process 結束 Allegro。
 
@@ -326,12 +326,12 @@ L1–L4 與 L6 結束後，`%TEMP%` 都沒有殘留的 `allegro_dialog_*.png`（
 |---|---|---|
 | L11 | Allegro 17.2-2016 S083 | `HANDLED product tier notice -> OK (#32770 button id 2): WARNING(SPMHDB-212): Design feature(s) are disabled ... [確定]`，8 秒後 `READY 'Allegro PCB Designer: <board>.brd ...'`、exit 0。板子 SHA-256 不變，`allegro.jrl` 是 0 位元組，`%TEMP%` 沒有 `allegro_dialog_*.png` |
 | L12 | Allegro 17.4-2019 S024（Qt 路徑的回歸測試） | `HANDLED release update -> Yes`、`HANDLED product tier notice -> OK`（OCR 文字仍是 `Design features`），11 秒後 `READY`、exit 0。板子 SHA-256 不變，`%TEMP%` 沒有 `allegro_dialog_*.png` |
-| L13 | 2026-10-13，監看腳本換成第二版腳本，17.2 重跑 | 與 L11 相同：`HANDLED ... (#32770 button id 2)`，8 秒後 `READY`、exit 0，板子 SHA-256 不變 |
+| L13 | 監看腳本換成第二版腳本，17.2 重跑 | 與 L11 相同：`HANDLED ... (#32770 button id 2)`，8 秒後 `READY`、exit 0，板子 SHA-256 不變 |
 | L14 | 同上，17.4 重跑 | 與 L12 相同：`HANDLED release update -> Yes`、`HANDLED product tier notice -> OK`，11 秒後 `READY`、exit 0，板子 SHA-256 不變 |
-| L15 | 2026-10-13，監看腳本換成第三版腳本，17.2 | 與 L11 相同：`HANDLED ... (#32770 button id 2)` 只按一次（沒有 `[press n/3]`），8 秒後 `READY`、exit 0，板子 SHA-256 不變 |
+| L15 | 監看腳本換成第三版腳本，17.2 | 與 L11 相同：`HANDLED ... (#32770 button id 2)` 只按一次（沒有 `[press n/3]`），8 秒後 `READY`、exit 0，板子 SHA-256 不變 |
 | L16 | 同上，17.4 | 與 L12 相同：`HANDLED release update -> Yes`、`HANDLED product tier notice -> OK` 各按一次，11 秒後 `READY`、exit 0，板子 SHA-256 不變 |
 
-### 實機（2026-12-23，鎖檔判定改版之後）
+### 實機（鎖檔判定改版之後）
 
 Allegro 17.4-2019 S024，板子是 17.4 存的暫存複本，以 `-designer` 開啟，`HOME` 與 `USERPROFILE` 都指向隔離的資料夾。鎖檔是手寫的，`HOST` 是本機。
 

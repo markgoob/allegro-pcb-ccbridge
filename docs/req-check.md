@@ -23,7 +23,7 @@ python req_check.py path/to/req.il   # 通過 exit 0，否則 exit 1 並印出�
 | 缺 `ccBridgeRaw` | 回應寫成 `ccBridgeNoResult` | 拿不到結果 |
 
 反過來，無空白的算術是正常寫法：`_la-_lb` 讀成 `(_la - _lb)`，`_la = 5 _lb = 2`
-時得 3，所以不檢查（17.4 S024、25.1 S050 headless 實測，2026-12-01）。真的需要帶
+時得 3，所以不檢查（17.4 S024、25.1 S050 headless 實測）。真的需要帶
 `-` 的符號名，寫成 `'no\-form` 或 `stringToSymbol("no-form")`；哨兵值直接用字串
 `"no-form"` 最省事。`'` 後面隔著空白、tab 或換行也一樣（`' no-form` 同樣讀成
 `('no - form)`），所以這兩條都容許 `'` 後面有空白；但 `'"s" a-b` 的 quote 套在字串上，

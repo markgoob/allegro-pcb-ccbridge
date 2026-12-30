@@ -14,7 +14,7 @@
 icacls $env:USERPROFILE
 ```
 
-帶有 `(F)`、`(M)` 或 `(W)` 的項目應該只有你自己、`NT AUTHORITY\SYSTEM` 與 `BUILTIN\Administrators`。還有別的帳號或群組的話，先請系統管理員處理，不要往下做。只有 `(RX)` 的項目寫不進去，但讀得到請求與回應的內容。已經在用 2026-12-23 以前的版本（IO 目錄是 `C:\SPB_Data\ccbridge`）的話，照 [deploy.md](deploy.md) 的「從舊的 IO 目錄升級」做。
+帶有 `(F)`、`(M)` 或 `(W)` 的項目應該只有你自己、`NT AUTHORITY\SYSTEM` 與 `BUILTIN\Administrators`。還有別的帳號或群組的話，先請系統管理員處理，不要往下做。只有 `(RX)` 的項目寫不進去，但讀得到請求與回應的內容。已經在用舊版（IO 目錄是 `C:\SPB_Data\ccbridge`）的話，照 [deploy.md](deploy.md) 的「從舊的 IO 目錄升級」做。
 
 接著取得 repo。這個資料夾之後要留著，MCP server 從這裡執行：
 

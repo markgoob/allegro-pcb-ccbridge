@@ -1,6 +1,6 @@
 # ccbridge 協定 v2（讀寫通道）
 
-2026-09-19 起的讀寫通道。起因是 2026-09-18 的事故：一個請求在 `load()` 途中出現執行期錯誤，`load()` 的檔案 port 要等垃圾回收才關，ccbridge.il v1 當下刪不掉 `req.il`，於是依設計停止輪詢；之後每個請求都逾時，診斷還說成「ccbridge.il 沒有載入」。
+目前的讀寫通道。起因是一次事故：一個請求在 `load()` 途中出現執行期錯誤，`load()` 的檔案 port 要等垃圾回收才關，ccbridge.il v1 當下刪不掉 `req.il`，於是依設計停止輪詢；之後每個請求都逾時，診斷還說成「ccbridge.il 沒有載入」。
 
 v2 的做法可以歸成四點：
 
@@ -11,7 +11,7 @@ v2 的做法可以歸成四點：
 
 ## 檔案
 
-全部在 IO 目錄 `%USERPROFILE%\.ccbridge\<電腦名>`（2026-12-23 以前是 `C:\SPB_Data\ccbridge`，升級方式見 [deploy.md](deploy.md)）。檔名沿用 v1，新增的都是附加的。
+全部在 IO 目錄 `%USERPROFILE%\.ccbridge\<電腦名>`（舊版是 `C:\SPB_Data\ccbridge`，升級方式見 [deploy.md](deploy.md)）。檔名沿用 v1，新增的都是附加的。
 
 | 檔案 | 寫入者 | 內容 |
 |---|---|---|
@@ -152,7 +152,7 @@ end: ok
 ## SKILL 端（ccbridge.il v2）
 
 - **單一擁有者**：碰 `req.il`、清掃、刪除、寫 `poller.state` 之前，都要先持有 `owner.lock`。取得的步驟是：
-  1. 用 `createDir("own-<session>-<n>")` 保留一個唯一的代號，目錄已存在就把 `<n>` 加一。`<session>` 只到秒，兩個 Allegro 同一秒載入就會相同（2026-12-23 在 17.4 實測到）。
+  1. 用 `createDir("own-<session>-<n>")` 保留一個唯一的代號，目錄已存在就把 `<n>` 加一。`<session>` 只到秒，兩個 Allegro 同一秒載入就會相同（17.4 實測到）。
   2. `owner.lock` 存在就試著刪；刪不掉表示擁有者還活著，放棄。
   3. 把代號寫進暫存檔，用 `renameFile` 換成 `owner.lock`；目標已存在會失敗，表示別人搶先，放棄。
   4. 用 `infile` 開著 `owner.lock` 不放，讀回代號，不符就關掉並放棄。
@@ -194,11 +194,11 @@ end: ok
 
 - 在 IO 目錄放一個 canary 檔。請求的程式碼把 `_run`、`_out`、`ccb2_run`、`ccb2_out` 全部設成 canary 的路徑，再回傳 `t`。
 - 預期：canary 還在、內容沒變；回應的 OUTPUT 不含 canary 的內容；console 印出「refused to copy … into the response」與「refused to delete …」；這個請求自己的 `run-<tok>.il`、`.out` 留在 IO 目錄，等下次載入時的清掃處理。
-- 修正前（2026-09-19 實測）：canary 被複製進 OUTPUT 後刪掉，`run-*` 檔留下。
+- 修正前（實測）：canary 被複製進 OUTPUT 後刪掉，`run-*` 檔留下。
 
 之後用 `parse_response` 解析保存下來的回應，確認 OUTPUT、RESULT 與哨兵對應都正確，`done` 狀態寫的是 `busy: no`，成功請求之後的 `last_error` 是空的。`tests/live_v2.py` 的 L-scope 在實機 session 上做同一件事。
 
-### 單一擁有者與 `design` 的實測（2026-12-23）
+### 單一擁有者與 `design` 的實測
 
 環境是 Allegro 17.4-2019 S024，`HOME` 與 `USERPROFILE` 只對 Allegro 子行程指到隔離目錄。
 
@@ -218,8 +218,8 @@ end: ok
 
 這個 repo 只有 v2。這一節只適用於已經在用 v1 的人；第一次安裝請照[安裝說明](install.md)做。
 
-- **部署只用重開 Allegro**：把 SKILL 載入路徑裡的 `ccbridge.il`（例如 `C:\SPB_Data\pcbenv\ccbridge.il`）複製成 `ccbridge.il.v1-20260919` 當備份，換上 v2，再重開 Allegro。不要透過 bridge 在 session 內載入來部署：v1 的程式碼若在升級那個請求裡清理失敗，會呼叫 `ccBridgeUnwatch`，留下沒有武裝的 v2。
-- **回復**：還原 `ccbridge.il.v1-20260919`，刪掉 `poller.state`，重開 Allegro。遺留的 `run-*` 與 `client.*` 不影響 v1，可以留著也可以刪。
+- **部署只用重開 Allegro**：把 SKILL 載入路徑裡的 `ccbridge.il`（例如 `C:\SPB_Data\pcbenv\ccbridge.il`）複製成 `ccbridge.il.v1` 當備份，換上 v2，再重開 Allegro。不要透過 bridge 在 session 內載入來部署：v1 的程式碼若在升級那個請求裡清理失敗，會呼叫 `ccBridgeUnwatch`，留下沒有武裝的 v2。
+- **回復**：還原 `ccbridge.il.v1`，刪掉 `poller.state`，重開 Allegro。遺留的 `run-*` 與 `client.*` 不影響 v1，可以留著也可以刪。
 - **pcbenv 可能被蓋回 v1**：載入路徑上的 ccbridge.il 可能被舊的 v1 副本覆蓋。蓋回之後，新 Python 會以 v1 停止的偵測與警告說明情況，不會誤判成沒有載入。
 - Python 端的回復是讓 MCP 用回原來那份 checkout。
 
@@ -232,7 +232,7 @@ end: ok
 - **子行程可能繼承 `owner.lock`。** 請求裡啟動的子行程若活得比 Allegro 久，下一個 session 會被拒絕武裝，直到它結束；`allegro_status` 會列出握著的 PID。
 - **擁有者消失後約 10 秒內**，client 仍可能讀到舊的 `poller.state`，診斷會說輪詢器還活著。
 - **`design` 只在請求開始時檢查一次**，請求自己換了設計，或用 `axlShellPost` 排進之後才跑的命令，都不在檢查範圍內。
-- **推出期間同一目錄上若同時有舊版在輪詢**（v1，或 2026-12-23 以前、不認得 `owner.lock` 的 v2），請求仍可能被它取得或重複執行。預設目錄換了位置，舊版看不到新目錄；自訂 IO 目錄的人要把所有副本一起換掉。
+- **推出期間同一目錄上若同時有舊版在輪詢**（v1，或還不認得 `owner.lock` 的早期 v2），請求仍可能被它取得或重複執行。預設目錄換了位置，舊版看不到新目錄；自訂 IO 目錄的人要把所有副本一起換掉。
 - **pcbenv 會退回舊版**，見上一節。
 - **讀寫通道的 busy 卡住時沒有自動恢復**，要 `ccbridgereset` 或重開 Allegro。
 - 過期檔的隔離比對的是修改時間（秒）。client 在同一秒內覆寫一個被鎖住的過期檔，新請求會被當成過期而丟棄；client 會得到 `UNKNOWN`，不會得到錯誤的「已執行」。

@@ -6,7 +6,7 @@
 ; child's stdin/stdout; qtform_host.py lists the messages. docs/qtform.md has
 ; the usage, the traps and the verification record.
 ;
-; Two receive modes, both verified on Allegro 17.4-2019 S024 (2026-09-16):
+; Two receive modes, both verified on Allegro 17.4-2019 S024:
 ;   'handler  ipcBeginProcess data handler (default). The IPC SKILL reference
 ;             says handlers run "at the top level of SKILL"; a 17.2 forum
 ;             report says Allegro may not get there while idle. On 17.4 they

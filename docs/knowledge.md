@@ -11,21 +11,21 @@
 
 `allegro_cookbook` 有 `basics`，加 44 個主題：`syntax`、`line`、`cline`、`shape`、`shape-edit`、`via`、`select`、`delete`、`units`、`report`、`batch`、`cmgr`、`drc`、`net`、`register`、`perf`、`symbol`、`padstack`、`print`、`dbid`、`rollback`、`place`、`geometry`、`layer`、`highlight`、`text`、`form`、`shellpost`、`gui`、`launch`、`ilinit`、`env`、`process`、`techfile`、`artwork`、`downrev`、`test`、`specctra`、`dfm`、`impedance`、`pdn`、`si`、`jog`、`silk`。
 
-`symbol` 與 `padstack` 兩個主題是在 17.2-2016 S083 上以 headless 方式實測（2026-10-29），不是在 23.1 上探測的；這兩個條目帶自己的 `release`，標頭顯示 17.2，不是全域的 SPB 23.1。
+`symbol` 與 `padstack` 兩個主題是在 17.2-2016 S083 上以 headless 方式實測，不是在 23.1 上探測的；這兩個條目帶自己的 `release`，標頭顯示 17.2，不是全域的 SPB 23.1。
 
-`shape`、`shape-edit`、`via`、`select`、`units`、`report`、`batch`、`cmgr`、`drc`、`perf` 十個主題的 `verified` 在 2026-12-21 於 Cadence 範例板上以 25.1 S050 headless 重測過，這十個主題的 `release` 也一併標出 25.1 S050 的重測。
+`shape`、`shape-edit`、`via`、`select`、`units`、`report`、`batch`、`cmgr`、`drc`、`perf` 十個主題的 `verified` 在 Cadence 範例板上以 25.1 S050 headless 重測過，這十個主題的 `release` 也一併標出 25.1 S050 的重測。
 
-`print` 到 `test` 的 19 個主題，以及前面各主題後段新增的條目，整理自 2026-09～11 在 17.2、17.4、23.1、24.1、25.1 上的實測紀錄，GUI 與 headless 都有。每一條結尾都有自己的證據標記：日期、實測程度（實測、實測一次、官方文件、推論），以及紀錄有記載時的版本與 GUI 或 headless。只由這類條目組成的主題，`release` 寫「各條標註」並列出標記提到的所有版本；既有主題的標頭仍是原本配方的版本，`render()` 會多印一行，說明帶標記的條目以標記為準。判斷一條能不能信，看它自己的標記。
+`print` 到 `test` 的 19 個主題，以及前面各主題後段新增的條目，整理自 17.2、17.4、23.1、24.1、25.1 上的實測紀錄，GUI 與 headless 都有。每一條結尾都有自己的證據標記：實測程度（實測、實測一次、官方文件、推論），以及紀錄有記載時的版本與 GUI 或 headless。只由這類條目組成的主題，`release` 寫「各條標註」並列出標記提到的所有版本；既有主題的標頭仍是原本配方的版本，`render()` 會多印一行，說明帶標記的條目以標記為準。判斷一條能不能信，看它自己的標記。
 
-`specctra`、`dfm`、`impedance` 三個主題，以及 2026-12 加在 `layer`、`cmgr`、`place`、`padstack`、`symbol`、`cline`、`via`、`shape`、`batch`、`artwork`、`jog` 後段的 17.2 條目，整理自 [ESP32-PICO-D4 範例板](esp32.md)（2 層 FR-4）在 17.2 S083 上全程 headless 的建板過程（2026-12-02～03）：從 netlist 建板、擺件、手拉關鍵線、SPECCTRA 自動佈線、鋪銅到出 Gerber 與鑽孔檔。`impedance` 全部與 `dfm` 前段沒有證據標記：內容是嘉立創（JLCPCB）的製程規則、阻抗計算器的設定，以及這塊板據此選的值。嘉立創的數字是 2026-12-02 查到的，下次用前要再查一次。
+`specctra`、`dfm`、`impedance` 三個主題，以及 `layer`、`cmgr`、`place`、`padstack`、`symbol`、`cline`、`via`、`shape`、`batch`、`artwork`、`jog` 後段只標 17.2、沒有標 APD 的條目（本節最後列出的八條除外），整理自 [ESP32-PICO-D4 範例板](esp32.md)（2 層 FR-4）在 17.2 S083 上全程 headless 的建板過程：從 netlist 建板、擺件、手拉關鍵線、SPECCTRA 自動佈線、鋪銅到出 Gerber 與鑽孔檔。`impedance` 全部與 `dfm` 前段沒有證據標記：內容是嘉立創（JLCPCB）的製程規則、阻抗計算器的設定，以及這塊板據此選的值。嘉立創的數字會變動，用前請再查。
 
-`pdn` 主題整理自同一塊板用 17.2 附帶的 Sigrity PowerDC 批次跑靜態 IR drop 的過程（2026-12-03）：Tcl 指令、VRM 與 sink 的寫法、Tcl 建的串聯 0R 不通時怎麼在零件處拆段、結果 XML 怎麼讀，以及會把斷路判成 Pass 之類的坑。後段幾條講網路多時取消選取很慢、改成只轉帶 VOLTAGE 的網路、`spdif_option` 會改到使用者登錄檔，以及 Excel 結果與報告圖。再後面補的條目（2026-12-03～07）有幾條來自同一塊 2 層板（改用 `pdcReport` 出圖、報告的 IE 對話方塊、文字匯出漏掉細走線、UI 自動化需要 PowerDC 視窗可見），其餘是批次操作 PowerDC 時記下的：出圖耗時、求解進度與檔案大小、同帳號同時跑時共用的登錄檔設定、路徑與網路名的特殊字元、改名後撞名、17.2 附的 PowerDC 只確認過能讀 17.2 格式的板（直接開 17.4 格式的板沒有試，所以先降版）、短路、sink 與逐顆球的電壓差、理想 VRM 看不出部分斷路，以及幾個 VRM 共用地時的參考點。每一條坑都帶證據標記。
+`pdn` 主題整理自同一塊板用 17.2 附帶的 Sigrity PowerDC 批次跑靜態 IR drop 的過程：Tcl 指令、VRM 與 sink 的寫法、Tcl 建的串聯 0R 不通時怎麼在零件處拆段、結果 XML 怎麼讀，以及會把斷路判成 Pass 之類的坑。後段幾條講網路多時取消選取很慢、改成只轉帶 VOLTAGE 的網路、`spdif_option` 會改到使用者登錄檔，以及 Excel 結果與報告圖。再後面補的條目有幾條來自同一塊 2 層板（改用 `pdcReport` 出圖、報告的 IE 對話方塊、文字匯出漏掉細走線、UI 自動化需要 PowerDC 視窗可見），其餘是批次操作 PowerDC 時記下的：出圖耗時、求解進度與檔案大小、同帳號同時跑時共用的登錄檔設定、路徑與網路名的特殊字元、改名後撞名、17.2 附的 PowerDC 只確認過能讀 17.2 格式的板（直接開 17.4 格式的板沒有試，所以先降版）、短路、sink 與逐顆球的電壓差、理想 VRM 看不出部分斷路，以及幾個 VRM 共用地時的參考點。每一條坑都帶證據標記。
 
-`si` 主題整理自同一塊板用 17.2 附帶的 SPEED2000（SPDLinks 加 SPDGEN）批次跑 ERC Trace Check、算 RF 與 USB 走線阻抗的過程（2026-12-03）：轉檔與 Tcl 指令、差動對與網路群組、九種結果 CSV 與報告疊圖怎麼拿，以及開檔會跳對話框、畫疊圖的指令壞掉、Allegro 的 SKILL 阻抗函式在兩層板上不認底層地之類的坑。結果和 Allegro 場解算器、微帶線公式交叉核對過。每一條坑都帶證據標記。
+`si` 主題整理自同一塊板用 17.2 附帶的 SPEED2000（SPDLinks 加 SPDGEN）批次跑 ERC Trace Check、算 RF 與 USB 走線阻抗的過程：轉檔與 Tcl 指令、差動對與網路群組、九種結果 CSV 與報告疊圖怎麼拿，以及開檔會跳對話框、畫疊圖的指令壞掉、Allegro 的 SKILL 阻抗函式在兩層板上不認底層地之類的坑。結果和 Allegro 場解算器、微帶線公式交叉核對過。每一條坑都帶證據標記。
 
-`jog` 與 `silk` 兩個主題整理自同一塊板出圖前的兩次修改（2026-12-03），Allegro 的步驟都在 17.2 S083 上以 `-nograph` 執行（除錯時開過一次 GUI）。`jog` 是清理走線多餘的折角：偵測規則、用 SKILL 整條重建 cline、每處一個交易並以 DRC 守門，以及 `axlDeleteObject` 給線段會刪掉整條 path、改過之後 `net->branches` 不會更新等坑。`silk` 是照嘉立創絲印到露銅至少 0.15 mm 的規則，剪零件的絲印框、搬極性記號、改字型與轉正標號，以及出 Gerber 後量絲印到露銅距離時光柵會漏掉的地方。同一批修改另在 `launch` 補了兩條（`-s` 給相對路徑會閒置到逾時、逾時後沒停會用舊板出檔），`cline` 有一條加了指向 `jog` 的說明。每一條坑都帶證據標記。
+`jog` 與 `silk` 兩個主題整理自同一塊板出圖前的兩次修改，Allegro 的步驟都在 17.2 S083 上以 `-nograph` 執行（除錯時開過一次 GUI）。`jog` 是清理走線多餘的折角：偵測規則、用 SKILL 整條重建 cline、每處一個交易並以 DRC 守門，以及 `axlDeleteObject` 給線段會刪掉整條 path、改過之後 `net->branches` 不會更新等坑。`silk` 是照嘉立創絲印到露銅至少 0.15 mm 的規則，剪零件的絲印框、搬極性記號、改字型與轉正標號，以及出 Gerber 後量絲印到露銅距離時光柵會漏掉的地方。同一批修改另在 `launch` 補了兩條（`-s` 給相對路徑會閒置到逾時、逾時後沒停會用舊板出檔），`cline` 有一條加了指向 `jog` 的說明。每一條坑都帶證據標記。
 
-標記為 2026-12-21 的 17.2 條目（`print`、`geometry`、`pdn`、`jog`、`silk` 各一條，`artwork` 三條）不是出自上面那塊範例板，而是另外一組三塊疊在一起的雙層板，在 17.2 S083 headless 與 PowerDC 17.2 上記下。
+另有八條 17.2 條目不是出自上面那塊範例板，而是另外一組三塊疊在一起的雙層板，在 17.2 S083 headless 與 PowerDC 17.2 上記下：`print` 講沒有零件編號的符號 `->refdes` 是 nil 的那條、`geometry` 講 `axlDBGetPad` 的框對不上形狀焊墊位置的那條、`artwork` 的三條（把資料庫幾何畫成點陣和 Gerber 兩個方向比、回讀鑽孔檔要逐孔比孔徑與槽、Gerber 的 `G04 Layout Name:` 有時是完整路徑）、`pdn` 講疊在一起的板在排針處拆段的那條、`jog` 講差動對間距不要剛好取 DRC 下限的那條，以及 `silk` 講 `axlDBGetDesign()` 沒有 `lines` 屬性的那條。
 
 ## 知識來源
 
