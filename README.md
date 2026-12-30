@@ -1,5 +1,7 @@
 # ccbridge
 
+繁體中文 · [English](README.en.md)
+
 讓 Claude Code 在你正開著的 Allegro 裡執行 SKILL，再把結果拿回來。
 
 適合用 Allegro PCB Editor 或 APD 做設計、也在用 Claude Code 的工程師。需要 Windows、Allegro 和 Python 3，主要在 SPB 17.4 上驗證過。

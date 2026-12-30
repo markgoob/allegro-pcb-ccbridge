@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-labelledby="t d" font-family="'Noto Sans TC','Microsoft JhengHei','PingFang TC','Segoe UI',sans-serif">
+<title id="t">How ccbridge works</title>
+<desc id="d">Claude Code calls mcp_server.py over MCP, which writes the SKILL as req.il in the IO directory. ccbridge.il inside Allegro claims it, runs it on the open board, and writes resp.txt and resp.done. mcp_server.py checks the request number and returns the result to Claude Code. allegro_sendcmd.exe only speeds things up.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker></defs>
+<rect x="0.5" y="0.5" width="959" height="451" fill="#fff" stroke="#000"/>
+<rect x="24" y="108" width="150" height="136" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="99" y="168" font-size="19" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">Claude Code</text>
+<text x="99" y="198" font-size="12" text-anchor="middle" fill="#000" xml:space="preserve">You ask in plain words</text>
+<rect x="270" y="108" width="176" height="136" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="358" y="168" font-size="18" text-anchor="middle" fill="#000" font-weight="700" font-family="Consolas,'SFMono-Regular',Menlo,monospace" xml:space="preserve">mcp_server.py</text>
+<text x="358" y="198" font-size="14" text-anchor="middle" fill="#000" xml:space="preserve">Checks, then sends</text>
+<rect x="540" y="84" width="166" height="184" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="623" y="112" font-size="17" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">IO directory</text>
+<rect x="556" y="126" width="134" height="34" rx="0" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="623" y="148" font-size="15" text-anchor="middle" fill="#000" font-family="Consolas,'SFMono-Regular',Menlo,monospace" xml:space="preserve">req.il</text>
+<rect x="556" y="182" width="134" height="72" rx="0" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="623" y="210" font-size="15" text-anchor="middle" fill="#000" font-family="Consolas,'SFMono-Regular',Menlo,monospace" xml:space="preserve">resp.txt</text>
+<text x="623" y="238" font-size="15" text-anchor="middle" fill="#000" font-family="Consolas,'SFMono-Regular',Menlo,monospace" xml:space="preserve">resp.done</text>
+<rect x="790" y="60" width="146" height="232" rx="0" fill="#fff" stroke="#000" stroke-width="2.5"/>
+<text x="863" y="88" font-size="19" text-anchor="middle" fill="#000" font-weight="700" xml:space="preserve">Allegro</text>
+<rect x="802" y="104" width="122" height="92" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="863" y="136" font-size="15" text-anchor="middle" fill="#000" font-weight="700" font-family="Consolas,'SFMono-Regular',Menlo,monospace" xml:space="preserve">ccbridge.il</text>
+<text x="863" y="162" font-size="14" text-anchor="middle" fill="#000" xml:space="preserve">Runs SKILL</text>
+<rect x="802" y="240" width="122" height="40" rx="0" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="863" y="266" font-size="14.5" text-anchor="middle" fill="#000" xml:space="preserve">Open board</text>
+<path d="M846 196V238" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="853" y="222" font-size="12.5" text-anchor="start" fill="#000" xml:space="preserve">read, edit</text>
+<path d="M174 158H268" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="221" y="149" font-size="13.5" text-anchor="middle" fill="#000" xml:space="preserve">MCP</text>
+<path d="M270 204H176" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="221" y="224" font-size="13.5" text-anchor="middle" fill="#000" xml:space="preserve">Result</text>
+<path d="M446 143H554" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="498" cy="143" r="11" fill="#000"/>
+<text x="498" y="147.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">1</text>
+<path d="M690 143H800" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="746" cy="143" r="11" fill="#000"/>
+<text x="746" y="147.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">2</text>
+<path d="M802 184H746V218H692" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="746" cy="201" r="11" fill="#000"/>
+<text x="746" y="205.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">3</text>
+<path d="M556 218H448" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<circle cx="498" cy="218" r="11" fill="#000"/>
+<text x="498" y="222.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">4</text>
+<path d="M358 108V40H863V58" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="6 5" marker-end="url(#a)"/>
+<text x="610" y="31" font-size="14" text-anchor="middle" fill="#000" xml:space="preserve"><tspan font-family="Consolas,'SFMono-Regular',Menlo,monospace">allegro_sendcmd.exe</tspan>: only speeds things up, delivery not guaranteed</text>
+<path d="M24 318H936" fill="none" stroke="#000" stroke-width="1"/>
+<circle cx="38" cy="344" r="11" fill="#000"/>
+<text x="38" y="348.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">1</text>
+<text x="60" y="349.5" font-size="15.5" text-anchor="start" fill="#000" xml:space="preserve">Check the code and write the SKILL as a request file</text>
+<circle cx="38" cy="372" r="11" fill="#000"/>
+<text x="38" y="376.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">2</text>
+<text x="60" y="377.5" font-size="15.5" text-anchor="start" fill="#000" xml:space="preserve">Allegro claims the request and runs it in the open design</text>
+<circle cx="38" cy="400" r="11" fill="#000"/>
+<text x="38" y="404.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">3</text>
+<text x="60" y="405.5" font-size="15.5" text-anchor="start" fill="#000" xml:space="preserve">Write the result first, then the completion marker</text>
+<circle cx="38" cy="428" r="11" fill="#000"/>
+<text x="38" y="432.7" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" xml:space="preserve">4</text>
+<text x="60" y="433.5" font-size="15.5" text-anchor="start" fill="#000" xml:space="preserve">Accept the result only if the request number matches, then return it to Claude Code</text>
+</svg>
