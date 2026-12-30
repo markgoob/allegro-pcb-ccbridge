@@ -19,7 +19,7 @@ icacls $env:USERPROFILE
 接著取得 repo。這個資料夾之後要留著，MCP server 從這裡執行：
 
 ```bash
-git clone https://github.com/markgoob/ccbridge.git
+git clone https://github.com/markgoob/allegro-pcb-ccbridge.git
 ```
 
 把裡面的 `skill/ccbridge.il` 複製到 Allegro 的 SKILL 載入路徑（常見的是 `C:\SPB_Data\pcbenv\`）。先確認要改哪個啟動檔：APD 若在 `pcbenv` 裡有自己的 `apd.ilinit`，就只讀它、不讀 `allegro.ilinit`，這時下面說的 `allegro.ilinit` 都換成 `apd.ilinit`（見 `allegro_cookbook(topic="ilinit")`）。檔案裡有中文註解的話，先看這一步後面的 PowerShell 指令，不要用編輯器重存。
@@ -53,7 +53,7 @@ IO 目錄的路徑由 `allegro_eval.py` 的 `IO_DIR` 和 `ccbridge.il` 的 `ccBr
 }
 ```
 
-已經有 `.mcp.json` 的話，只把 `allegro` 那一段加進 `mcpServers`。`<repo>` 換成 clone 的位置，路徑裡的每個反斜線都要寫成兩個，例如 `C:\\tools\\ccbridge\\mcp_server.py`。找不到 `python` 時，`command` 改填 `python.exe` 的完整路徑。
+已經有 `.mcp.json` 的話，只把 `allegro` 那一段加進 `mcpServers`。`<repo>` 換成 clone 的位置，路徑裡的每個反斜線都要寫成兩個，例如 `C:\\tools\\allegro-pcb-ccbridge\\mcp_server.py`。找不到 `python` 時，`command` 改填 `python.exe` 的完整路徑。
 
 ## 3. 讓 Allegro 開始接收請求
 

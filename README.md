@@ -52,7 +52,7 @@ icacls C:\SPB_Data\pcbenv
 接著取得 repo。這個資料夾之後要留著，MCP server 從這裡執行：
 
 ```bash
-git clone https://github.com/markgoob/ccbridge.git
+git clone https://github.com/markgoob/allegro-pcb-ccbridge.git
 ```
 
 把裡面的 `skill/ccbridge.il` 複製到 `C:\SPB_Data\pcbenv\`，再讓 Allegro 啟動時載入它。
@@ -67,7 +67,7 @@ load("ccbridge.il")
 
 ### 2. 註冊 MCP server
 
-在你的專案資料夾建 `.mcp.json`；已經有的話，只把 `allegro` 那一段加進 `mcpServers`。`<repo>` 換成 clone 的位置，路徑裡的每個反斜線都要寫成兩個，例如 `C:\\tools\\ccbridge\\mcp_server.py`：
+在你的專案資料夾建 `.mcp.json`；已經有的話，只把 `allegro` 那一段加進 `mcpServers`。`<repo>` 換成 clone 的位置，路徑裡的每個反斜線都要寫成兩個，例如 `C:\\tools\\allegro-pcb-ccbridge\\mcp_server.py`：
 
 ```json
 {
