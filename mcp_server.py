@@ -117,7 +117,7 @@ DOC_LABEL = cadence.release(cadence.DOC) or "no install found"
 # "no page for this symbol" answer measures the tree instead of quoting one.
 DOC_PAGES = cadence.count(cadence.FUNCS)
 
-SERVER_INFO = {"name": "allegro", "version": "0.1.0"}
+SERVER_INFO = {"name": "allegro", "version": "0.1.1"}
 DEFAULT_PROTOCOL = "2024-11-05"
 
 TOOLS = [

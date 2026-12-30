@@ -4,7 +4,7 @@
 
 Let Claude Code run SKILL in the Allegro session you have open and get the results back.
 
-For engineers who design with Allegro PCB Editor or APD and also use Claude Code. Requires Windows, Allegro and Python 3. Verified mainly on SPB 17.4.
+For engineers who design with Allegro PCB Editor or APD and also use Claude Code. Requires Windows, Allegro and Python 3.9 or later. Verified mainly on SPB 17.4.
 
 [Installation](#installation) · [Examples](docs/examples.md) · [Security and data](docs/security.md) · [Troubleshooting](docs/troubleshooting.md)
 
@@ -51,7 +51,7 @@ For the user folder, the only entries with `(F)`, `(M)` or `(W)` should be yours
 
 If other accounts can write to `pcbenv`, they can already run code in your Allegro, even without ccbridge. We recommend asking your system administrator to tighten it as well.
 
-Next, get the repo. Keep this folder, because the MCP server runs from it:
+Next, clone the repo under your own user folder. Any account that can change these files can run code as you, and by default other accounts on the same PC can modify a new folder created at the root of a drive. Keep this folder, because the MCP server runs from it:
 
 ```bash
 git clone https://github.com/markgoob/allegro-pcb-ccbridge.git
@@ -69,14 +69,14 @@ load("ccbridge.il")
 
 ### 2. Register the MCP server
 
-Create `.mcp.json` in your project folder. If you already have one, add only the `allegro` section to `mcpServers`. Replace `<repo>` with the location of your clone. Double every backslash in the path, for example `C:\\tools\\allegro-pcb-ccbridge\\mcp_server.py`:
+Create `.mcp.json` in your project folder. If you already have one, add only the `allegro` section to `mcpServers`. Replace `<repo>` with the location of your clone. Use forward slashes, for example `<your user folder>/mcp/allegro-pcb-ccbridge/mcp_server.py`. If you use backslashes, double each one:
 
 ```json
 {
   "mcpServers": {
     "allegro": {
       "command": "python",
-      "args": ["<repo>\\mcp_server.py"]
+      "args": ["<repo>/mcp_server.py"]
     }
   }
 }

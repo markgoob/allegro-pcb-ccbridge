@@ -327,7 +327,7 @@ when(pad printf("pad area %g\n" pad->area))
 
 把 pin、via 或 padstack 的成品孔轉成多邊形；多孔 padstack 預設只給整體範圍，第二個引數給 t 才逐孔輸出。沒有孔則回傳 nil。
 
-`axlPolyFromDrillHole(pin、via 或 padstack dbid [是否逐孔])`（25.1；17.4 S024 實測也有）
+`axlPolyFromDrillHole(pin、via 或 padstack dbid [是否逐孔])`（25.1；17.4 S024 也查得到這個名稱）
 
 ```skill
 via = car(axlGetSelSet())

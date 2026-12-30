@@ -897,6 +897,7 @@ when(cell printf("%s (%s)\n" cell->data cell->type))
 
 ```skill
 amber = axlSpreadsheetGetRGBColorString(255 191 0)
+axlSpreadsheetSetStyle("Amber" nil)
 axlSpreadsheetSetStyleProp("Font" "Color" amber)
 ```
 

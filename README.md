@@ -4,7 +4,7 @@
 
 讓 Claude Code 在你正開著的 Allegro 裡執行 SKILL，再把結果拿回來。
 
-適合用 Allegro PCB Editor 或 APD 做設計、也在用 Claude Code 的工程師。需要 Windows、Allegro 和 Python 3，主要在 SPB 17.4 上驗證過。
+適合用 Allegro PCB Editor 或 APD 做設計、也在用 Claude Code 的工程師。需要 Windows、Allegro 和 Python 3.9 以上，主要在 SPB 17.4 上驗證過。
 
 [安裝](#安裝) · [操作範例](docs/examples.md) · [安全與資料](docs/security.md) · [疑難排解](docs/troubleshooting.md)
 
@@ -51,7 +51,7 @@ icacls C:\SPB_Data\pcbenv
 
 `pcbenv` 若有別的帳號寫得進去，他們不靠 ccbridge 也能在你的 Allegro 裡執行程式碼。這個風險原本就在，建議一併請系統管理員收緊。
 
-接著取得 repo。這個資料夾之後要留著，MCP server 從這裡執行：
+接著取得 repo，clone 到你自己的使用者資料夾底下。別的帳號改得了裡面的檔，就能用你的身分執行程式碼；磁碟根目錄底下新建的資料夾，預設同一台電腦的其他帳號也能修改。這個資料夾之後要留著，MCP server 從這裡執行：
 
 ```bash
 git clone https://github.com/markgoob/allegro-pcb-ccbridge.git
@@ -69,14 +69,14 @@ load("ccbridge.il")
 
 ### 2. 註冊 MCP server
 
-在你的專案資料夾建 `.mcp.json`；已經有的話，只把 `allegro` 那一段加進 `mcpServers`。`<repo>` 換成 clone 的位置，路徑裡的每個反斜線都要寫成兩個，例如 `C:\\tools\\allegro-pcb-ccbridge\\mcp_server.py`：
+在你的專案資料夾建 `.mcp.json`；已經有的話，只把 `allegro` 那一段加進 `mcpServers`。`<repo>` 換成 clone 的位置，路徑用斜線就好，例如 `<你的使用者資料夾>/mcp/allegro-pcb-ccbridge/mcp_server.py`；要用反斜線的話，每一個都要寫成兩個：
 
 ```json
 {
   "mcpServers": {
     "allegro": {
       "command": "python",
-      "args": ["<repo>\\mcp_server.py"]
+      "args": ["<repo>/mcp_server.py"]
     }
   }
 }

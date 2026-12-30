@@ -485,7 +485,7 @@ printf("%.2f deg\n" ang)
 
 ### axlTransformObject
 
-搬移、鏡像或旋轉物件，角度為正是逆時針；?allOrNone 給 t 時，一個失敗就全部不做。回傳處理過的物件清單，失敗為 nil。
+搬移、鏡像或旋轉物件，角度為正是逆時針；給清單而沒給 ?origin 時，繞整組的中心轉。?allOrNone 給 t 時，一個失敗就全部不做。回傳處理過的物件清單，失敗為 nil。
 
 `axlTransformObject(物件或物件清單 [?move 位移] [?mirror t/nil/'GEOMETRY/'LAYERS] [?angle 角度] [?origin 旋轉中心] [?allOrNone t/nil])，至少給一個選項`（17.2、17.4、25.1）
 

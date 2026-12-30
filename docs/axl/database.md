@@ -945,7 +945,7 @@ foreach(p axlDBFindByName('refdes "U5")->pins
 
 ### axlDeleteObject
 
-刪除物件（也可刪底片設定），成功回傳 t；symbol 有 FIXED 屬性時回 nil、不動作。給 symbol 只會變回未擺放，元件還在；給線段會刪掉整條走線（17.2／17.4 實測）。給元件（component）或網路會刪到邏輯資料；'ripup 會連相關走線一起拆。
+刪除物件（也可刪底片設定），成功回傳 t；symbol 有 FIXED 屬性時回 nil、不動作。給 symbol 只會變回未擺放，元件還在（17.4／25.1 實測）；給線段會刪掉整條走線（17.2 實測）。給元件（component）或網路會刪到邏輯資料；'ripup 會連相關走線一起拆。
 
 `axlDeleteObject(dbid 或 dbid 清單 ['ripup])`（17.2、17.4、25.1）
 

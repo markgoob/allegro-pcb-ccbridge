@@ -8,7 +8,7 @@
 
 - 名稱：841 個在 17.4 S024 的 PCB Editor 裡確認存在。29 個只有 25.1 才有，只確認過 25.1 的程式檔裡有這些名稱。另外 3 個在 17.4 查不到，條目裡有註明。
 - 參數：全部對照過安裝內附的說明，其中 769 個還比對過 17.4 回報的參數清單。
-- 範例：815 個通過 17.4 的 SKILL 語法解析，其餘 58 個是之後才寫或改過的，只檢查過括號與參數數量。全部都沒有執行過。
+- 範例：814 個通過 17.4 的 SKILL 語法解析，其餘 59 個是之後才寫或改過的，只檢查過括號與參數數量。全部都沒有執行過。
 
 有 8 個說明頁的標題，在 17.4 與 25.1 的程式檔裡都找不到同名的函式，所以沒有收錄：`axlBondFingerDelete`、`axlBondWireDelete`、`axlcreate`、`axlFormGridOption`、`axlIgnoreFixed`、`axlMXYMultAdd`、`axlNetsSched`、`axlPathSetLineLock`。執行中的 Allegro 還有一些官方沒有說明的 `axl*` 函式，也不在這裡。
 

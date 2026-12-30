@@ -1,6 +1,6 @@
 # 安裝
 
-需要 Windows、Python 3（bridge 本身只用標準函式庫；`tests/` 的離線測試要 Python 3.12 以上）和 Allegro PCB Editor／APD。驗證過的版本見[驗證範圍](verification.md)。
+需要 Windows、Python 3.9 以上（bridge 本身只用標準函式庫；`tests/` 的離線測試要 Python 3.12 以上）和 Allegro PCB Editor／APD。驗證過的版本見[驗證範圍](verification.md)。
 
 下圖是裝好之後，各個檔案放在哪裡。圖上的編號對應下面的第 1 到第 4 步。
 
@@ -16,7 +16,7 @@ icacls $env:USERPROFILE
 
 帶有 `(F)`、`(M)` 或 `(W)` 的項目應該只有你自己、`NT AUTHORITY\SYSTEM` 與 `BUILTIN\Administrators`。還有別的帳號或群組的話，先請系統管理員處理，不要往下做。只有 `(RX)` 的項目寫不進去，但讀得到請求與回應的內容。已經在用舊版（IO 目錄是 `C:\SPB_Data\ccbridge`）的話，照 [deploy.md](deploy.md) 的「從舊的 IO 目錄升級」做。
 
-接著取得 repo。這個資料夾之後要留著，MCP server 從這裡執行：
+接著取得 repo，clone 到你自己的使用者資料夾底下。別的帳號改得了裡面的檔，就能用你的身分執行程式碼；磁碟根目錄底下新建的資料夾，預設同一台電腦的其他帳號也能修改。這個資料夾之後要留著，MCP server 從這裡執行：
 
 ```bash
 git clone https://github.com/markgoob/allegro-pcb-ccbridge.git
@@ -47,13 +47,13 @@ IO 目錄的路徑由 `allegro_eval.py` 的 `IO_DIR` 和 `ccbridge.il` 的 `ccBr
   "mcpServers": {
     "allegro": {
       "command": "python",
-      "args": ["<repo>\\mcp_server.py"]
+      "args": ["<repo>/mcp_server.py"]
     }
   }
 }
 ```
 
-已經有 `.mcp.json` 的話，只把 `allegro` 那一段加進 `mcpServers`。`<repo>` 換成 clone 的位置，路徑裡的每個反斜線都要寫成兩個，例如 `C:\\tools\\allegro-pcb-ccbridge\\mcp_server.py`。找不到 `python` 時，`command` 改填 `python.exe` 的完整路徑。
+已經有 `.mcp.json` 的話，只把 `allegro` 那一段加進 `mcpServers`。`<repo>` 換成 clone 的位置，路徑用斜線就好，例如 `<你的使用者資料夾>/mcp/allegro-pcb-ccbridge/mcp_server.py`；要用反斜線的話，每一個都要寫成兩個。找不到 `python` 時，`command` 改填 `python.exe` 的完整路徑。
 
 ## 3. 讓 Allegro 開始接收請求
 
