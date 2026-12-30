@@ -1508,8 +1508,8 @@ list(ps->drillDiameter ps->holeTolerance ps->drillToolSize)""",
     },
     "print": {
         "title": "格式字串與訊息輸出（axlMsgPut、fprintf、axlUIWPrint）",
-        "release": "Allegro 17.4 S024／25.1 S050（各條標註）",
-        "verified": "實測筆記彙整（2026-10～11），多數條目在 17.4 S024 與 25.1 S050 headless 實測，各條標註版本、實測程度與日期",
+        "release": "Allegro 17.4 S024／25.1 S050／17.2 S083（各條標註）",
+        "verified": "實測筆記彙整（2026-10～12），多數條目在 17.4 S024 與 25.1 S050 headless 實測，各條標註版本、實測程度與日期",
         "signatures": [
             "axlMsgPut(g_message_format [g_arg1 ...]) -> t   g_message_format 可為 list(t_format x_severity)",
             "axlUIWPrint(r_window/nil t_formatString [g_arg1 ...]) -> t/nil",
@@ -1578,6 +1578,14 @@ list(ps->drillDiameter ps->holeTolerance ps->drillToolSize)""",
             "推論和 axlMsgPut、fprintf 一樣，把含 `%` 的板上文字直接當訊息會先撞上格式錯誤，"
             "印不出原本要報的錯。寫成 `error(\"%s\" msg)`。（官方文件；"
             "推論，未實測，2026-11-28）",
+            "★ 沒有零件編號的符號（MECHANICAL 符號，例如固定孔）`->refdes` 是 nil。"
+            "`fprintf(p \"%s.%s\" sym->refdes pin->number)` 碰到它就報 "
+            "`*Error* fprintf/sprintf: format spec. incompatible with data ... argument #1 is nil`，"
+            "整個函式停在那裡，後面的 `close` 都沒有執行；nil 出現在中途時，"
+            "輸出檔應該會停在那一筆之前（這一點是推論）。同一個 .scr 的下一行照常執行（這次下一行的 "
+            "axlSaveDesign 照樣存了檔），批次的結束碼也還是 0。走 `axlDBGetDesign()->symbols` 印欄位時，"
+            "每個欄位先換成字串（例如 `or(sym->refdes sym->name)`，或把 nil 印成 `-`），輸出檔最後寫一行筆數，"
+            "讀的一方核對筆數。（17.2 S083 headless 實測，2026-12-21）",
         ],
     },
     "dbid": {
@@ -1810,8 +1818,8 @@ list(ps->drillDiameter ps->holeTolerance ps->drillToolSize)""",
     },
     "geometry": {
         "title": "幾何量測與點在多邊形內（axlAirGap、axlGeoPointInShape）",
-        "release": "Allegro 17.4／25.1（各條標註）",
-        "verified": "實測筆記彙整（2026-09～11），多數為 17.4 S024 headless 實測，各條標註版本與日期",
+        "release": "Allegro 17.4／25.1／17.2（各條標註）",
+        "verified": "實測筆記彙整（2026-09～12），多數為 17.4 S024 headless 實測，各條標註版本與日期",
         "signatures": [
             "axlAirGap(o_item1 o_item2/l_xy [t_layer]/nil [s_mode]) -> l_airGapData/nil",
             "  s_mode 可為 nil、t、'anyLayer（只回距離 float）、'enhanced",
@@ -1850,6 +1858,11 @@ list(ps->drillDiameter ps->holeTolerance ps->drillToolSize)""",
             "不是筆畫，所以文字與線、pad 的間距會比畫面上看到的小；"
             "檢查文字間距時，容差要把這段空白算進去。（17.4 S024 headless 實測，"
             "2026-09-17）",
+            "`axlDBGetPad(pin layer \"REGULAR\")->bBox` 加上 `pin->xy` 當焊墊的位置，這次量的矩形、圓形焊墊都對，"
+            "形狀焊墊（用 shape symbol 做的焊墊）卻可能不對：只有 MIFA 天線的形狀焊墊對不上，框的大小對，"
+            "位置在 X、Y 方向各差一百多 mil。要焊墊真正的銅，用 `axlPolyFromDB(pin ?layer \"ETCH/TOP\")`："
+            "每層回一個多邊形清單，矩形焊墊是 4 個直角頂點，圓形焊墊是 4 段弧（`r` 不為 0），"
+            "焊墊不在那一層時回 nil。（17.2 S083 headless 實測，2026-12-21）",
         ],
     },
     "layer": {
@@ -2921,6 +2934,29 @@ list(ps->drillDiameter ps->holeTolerance ps->drillToolSize)""",
             "是兩個網路，拿它做飛針電測會被判成短路。這種板子不附 IPC 網表，讓板廠從 Gerbe"
             "r 產生電測網表；嘉立創下單只要 Gerber 與鑽孔檔，其他板廠要先問。（17.2 S"
             "083 headless 實測；電測會誤判與板廠的做法是推論，2026-12-03）",
+            "要確認 Gerber 的銅等於板子，拿資料庫的幾何畫成點陣，和 Gerber 兩個方向比："
+            "鋪銅用 `axlDBGetShapes(\"ETCH\")` 每片的 `axlPolyFromDB`（外框減開孔，弧照 shape 主題的規則畫），"
+            "焊墊用 `axlPolyFromDB(pin ?layer ...)`（見 geometry 主題），走線照線寬加圓頭，via 焊墊畫圓。"
+            "這次的雙層板在 1 mil／像素、容差 1 像素下缺 0、多 0，資料庫畫出的像素數和 Gerber 差不到 0.1%；"
+            "弧的正負號畫反時，其中一塊板的上層缺的和多的像素都上萬，可以拿來檢查畫法對不對。只看走線中點、"
+            "焊墊中心、via 位置與網路連通的檢查，via 的環被拿掉、一顆 IC 的 EPAD 縮小 10 mil 都會過；"
+            "少一大塊鋪銅時，網路因此斷開才會被抓到，沒斷開就看不出來（沒斷開的情形是推論）。"
+            "via 焊墊要兩個方向都算：只放在「多的銅」那一邊，via 的環被拿掉照樣通過。容差 2 像素時，"
+            "每邊約 2 mil 的改動也看不出來。（17.2 S083 headless 實測；漏洞是審查發現，用改錯的副本驗證，"
+            "2026-12-21）",
+            "★ 自己回讀鑽孔檔時，只比孔的中心、電鍍與總數不夠：圓孔改成同中心的槽、"
+            "M2 孔的孔徑從 2.40 改成 1.00 mm、`METRIC` 改成 `INCH`、中途多一個 `M30`，這種檢查都通過。"
+            "要逐孔一對一比孔徑、圓孔或槽、槽長與方向、電鍍，並讀表頭的單位，確認 `M30` 只有一個而且在最後。"
+            "預期的孔若取自同一塊板的傾印，板上少一個 NPTH 機構孔時，傾印和鑽孔檔會一起少，"
+            "檢查照樣通過（少的是電鍍通孔時，這次因為上下層的網路斷開而被抓到）；預期清單要另外和兩個來源比："
+            "IPC-356 的通孔紀錄（`317`，去掉 VIA）用來抓傾印漏列的孔，但它也出自同一塊板，"
+            "板上少的孔應該會一起少（這一點是推論）；板上有沒有少孔，要對機構孔的設計座標。"
+            "用 `axlDBGetPad` 的框挑「有焊墊的腳」做預期清單時，沒有焊墊的 NPTH（例如 USB-C 的定位孔）不在裡面，"
+            "IPC-356 卻有它們的 `317` 紀錄，網路是 `N/C`。（17.2 S083 headless 實測；漏洞是審查發現，"
+            "用改錯的副本驗證，2026-12-21）",
+            "Gerber 第 2 行 `G04 Layout Name:` 有時是設計檔的完整路徑，有時只有檔名：同一支腳本、"
+            "同樣的資料夾結構出的三塊板，一塊寫了完整路徑（帶出本機的資料夾名稱），另兩塊只有檔名。原因沒有查。"
+            "送廠或分享前看一下這一行；它只是註解，不影響製造。（17.2 S083 headless 實測，2026-12-21）",
         ],
     },
     "downrev": {
@@ -3688,6 +3724,16 @@ list(ps->drillDiameter ps->holeTolerance ps->drillToolSize)""",
             "直接供電的電源與經串聯零件的饋線，DCR 都會增加，"
             "增加多少看 via 在路徑上占多少。比對前先核對兩邊轉檔紀錄的 `Plating thickness`（見前面電鍍那條）。"
             "（PowerDC 17.2 batch 實測兩次執行的報告資料比對，2026-12-15；電鍍的影響是 2026-12-16 比對既有的結果 XML）",
+            "★ 疊在一起的幾塊板，這次 PowerDC 每次開一塊板（.brd），所以在板對板的排針處拆段。上游板："
+            "VRM 在電源，排針當負載（`add pdcSink -auto -net {3V3,GND} -ckt {J1}`，Equal Current，"
+            "電流是下游所有板的總和），取「最低的 3V3 腳減最高的 GND 腳」當排針處的電壓，這是保守的取法。"
+            "這樣拆段時，排針的接觸電阻不在模型裡，要手算：例如假設每支 20 mΩ，3 支 3V3 並聯、4 支 GND 並聯，"
+            "0.5 A 時約 5.8 mV，實際的電阻值查接頭規格書。下游板：`add pdcVRM -auto -net {3V3,GND} -ckt {J1}`，"
+            "電壓設成上游的值減接觸壓降，再接後面的負載。自動建立的負載和 VRM 是依網路挑腳的，"
+            "要拿結果 XML 裡每個負載的腳和網表逐一核對：腳的集合、每支腳的電壓是有限值、VRM 電流等於負載電流；"
+            "判定用最低的那支腳。這組板從電源到負載的總壓降約 0.1 V，約三分之二在負載前最後一段（0 Ω "
+            "跳線和跳線後的銅），兩塊板的 3V3 銅加地回流略多於四分之一，其餘是接觸壓降。"
+            "（PowerDC 17.2 batch 實測；接觸電阻與跳線電阻是假設值，2026-12-21）",
         ],
     },
     "si": {
@@ -3792,7 +3838,7 @@ list(ps->drillDiameter ps->holeTolerance ps->drillToolSize)""",
     "jog": {
         "title": "走線多餘折角：偵測規則與用 SKILL 整條重建 cline",
         "release": "Allegro 17.2 S083（各條標註）",
-        "verified": "一塊 2 層 FR-4 板的走線清理（2026-12-03）：-nograph 下每處修改各開一個交易、以 DRC 守門，套用 78 處並重現先前手改的 4 處；收尾在存檔後新開的 session 核對連通，另做 Gerber 比對與四組獨立驗證；另有一條取自建板時的佈線幾何（2026-12-02，錯開焊墊間的 45° 與差動對轉彎）；各條標註實測程度與日期",
+        "verified": "一塊 2 層 FR-4 板的走線清理（2026-12-03）：-nograph 下每處修改各開一個交易、以 DRC 守門，套用 78 處並重現先前手改的 4 處；收尾在存檔後新開的 session 核對連通，另做 Gerber 比對與四組獨立驗證；另有一條取自建板時的佈線幾何（2026-12-02，錯開焊墊間的 45° 與差動對轉彎）；各條標註實測程度與日期；2026-12-21 的一條取自另外的雙層板",
         "signatures": [
             "axlPathStart(list(xy)) / axlPathLine(r_path f_width xy) / axlDBCreatePath(r_path t_layer t_net)   回傳值的 car 是新建或被修改的 path 清單（cline 可能跟既有的合併）",
             "axlDeleteObject(list(o_path))   給線段 dbid 也會刪掉整條 path",
@@ -3927,12 +3973,17 @@ kept   ; t 才是留下這處""",
             "這塊板中心距 26.25 mil（線寬 18.21 mil，邊到邊約 8 mil），每邊多 15.38 mil。早先寫作「間距 × (√2 - 1)」的公式，"
             "拿中心距代入是 10.87，對不上實際用的 15.38；15.38 等於 `p × (2 - √2)`，這裡以幾何推導的式子為準。"
             "（17.2 S083 headless 佈線，切角差是幾何推導，沒有拿 Allegro DRC 單獨驗證，設計分析，2026-12-02）",
+            "★ 差動對的間距不要剛好取 DRC 的下限。一對線寬 18.21 mil 的 USB 差動對，"
+            "中心距先取 26.21（間距剛好 8.00 mil），DRC 報了 15 個線距標記，看過內容的都是 7.99 mil，"
+            "都在兩處 45° 轉彎附近；照前面那條改用中心距 26.25（間距 8.04）就沒有。"
+            "原因應是轉角座標由程式算出後捨入，差了 0.01 mil。（17.2 S083 headless 實測；捨入的原因是推論，"
+            "2026-12-21）",
         ],
     },
     "silk": {
         "title": "絲印：照板廠規則剪線、移極性記號、改字型與標號",
         "release": "嘉立創製程能力頁與下單須知（2026-12-03 查閱）＋ Allegro 17.2 S083（各條標註）",
-        "verified": "同一塊 2 層板的絲印重做（2026-12-03）：17.2 -nograph 下改字型區塊、轉正標號、剪零件框、移極性記號，出 Gerber 後用自己的三層光柵（1／0.25／0.05 mil）量到露銅的距離，另有兩組獨立驗證（其中用了精確幾何）；各條標註實測程度與日期",
+        "verified": "同一塊 2 層板的絲印重做（2026-12-03）：17.2 -nograph 下改字型區塊、轉正標號、剪零件框、移極性記號，出 Gerber 後用自己的三層光柵（1／0.25／0.05 mil）量到露銅的距離，另有兩組獨立驗證（其中用了精確幾何）；各條標註實測程度與日期；2026-12-21 的一條取自另外的雙層板",
         "signatures": [
             "axlGetParam(\"paramTextBlock:<n>\") 改 ->height ->width ->photoWidth ->charSpace 再 axlSetParam   同一 session 的 bBox 不變",
             "axlDBTextBlockCreate(x_範本區塊號 ?width ?height ?lineSpace ?charSpace ?photoWidth) -> 新區塊號   這塊板以 18 為範本，回 19",
@@ -4034,6 +4085,13 @@ kept   ; t 才是留下這處""",
             "2026-12-03）",
             "檢查剪線的結果時，比對用的範圍要照剪完的幾何寫，一律從剪完之後的 dump 取，不要沿用剪之前的 dump；"
             "範圍對不上時，也可能是零件的記號被剪壞了（見上面剪壞 + / − 那條）。（17.2 S083 headless 實測，審查發現，2026-12-03）",
+            "`axlDBGetDesign()` 沒有 `lines` 屬性（`->?` 列出的屬性裡沒有），`axlDBGetDesign()->lines` 回 nil、"
+            "不報錯，拿它傾印板子層級的絲印線，一條都拿不到。這次用線畫在 BOARD GEOMETRY/SILKSCREEN_TOP 的 + / − "
+            "極性記號，兩塊板的絲印傾印逐筆相同，卻證明不了記號一樣，因為傾印裡根本沒有記號。"
+            "沒有零件編號的機構符號（固定孔）的絲印，在以零件編號當擁有者的傾印裡擁有者是空的，"
+            "看起來像板子層級的線。要比板子層級的絲印，出膠片比像素：這次這兩塊板的上層絲印差 0 像素，"
+            "沒有記號的另一塊有差，而且正好落在兩個記號的位置，可以當對照。（17.2 S083 headless 實測；"
+            "漏洞是審查發現，2026-12-21）",
         ],
     },
 }
