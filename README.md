@@ -16,7 +16,7 @@
 - **看某一層的走線。** 統計 BOTTOM 層的走線，找出集中的區域與太長的訊號線，提出改走內層等建議。建議沒有實際拉線驗證。
 - **建立零件封裝。** 照資料手冊建立 QFN64 封裝，再讀回 65 支腳的座標與尺寸逐項比對，全部一致。這一件是用不開 GUI 的批次方式做的，沒有經過 bridge。
 
-截圖與完整結果見[操作範例](docs/examples.md)。除了執行 SKILL，它還能查 `axl*` 函式的說明與 44 個主題的配方，全部 8 個 MCP 工具見[工具與命令列](docs/tools.md)。
+截圖與完整結果見[操作範例](docs/examples.md)。除了執行 SKILL，它還內建 [873 個 `axl*` 函式的簡短參考](docs/axl/README.md)與 44 個主題的配方，全部 8 個 MCP 工具見[工具與命令列](docs/tools.md)。
 
 ## 運作原理
 
@@ -116,7 +116,7 @@ New-Item -ItemType File -Force "$env:USERPROFILE\.ccbridge\$env:COMPUTERNAME\ena
 | 你想做的事 | 看哪一頁 |
 |---|---|
 | 安裝、確認環境 | [安裝](docs/install.md) · [安全與資料](docs/security.md) · [驗證範圍](docs/verification.md) |
-| 開始操作 | [工具與命令列](docs/tools.md) · [操作範例](docs/examples.md) · [使用限制](docs/limits.md) · [ESP32 範例板](docs/esp32.md) |
+| 開始操作 | [工具與命令列](docs/tools.md) · [axl 函式參考](docs/axl/README.md) · [操作範例](docs/examples.md) · [使用限制](docs/limits.md) · [ESP32 範例板](docs/esp32.md) |
 | 排除問題、升級 | [疑難排解](docs/troubleshooting.md) · [部署、升級與多個 Allegro](docs/deploy.md) |
 | 用配套工具 | [總覽](docs/companion-tools.md) · [不開 GUI 批次執行](docs/headless.md) · [啟動對話框](docs/dialog-watch.md) · [Qt 表單](docs/qtform.md) |
 | 了解原理 | [運作方式](docs/how-it-works.md) · [協定 v2](docs/bridge-v2.md) · [請求守門](docs/req-check.md) · [知識來源](docs/knowledge.md) · [為什麼不用 `ipc*`](docs/why-not-ipc.md) · [檔案一覽](docs/files.md) |

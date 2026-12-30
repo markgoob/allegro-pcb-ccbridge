@@ -3,7 +3,7 @@
 ## 查證順序
 
 1. **`allegro_doc`** — 官方原文，最權威；取自 `cadence.py` 偵測到的安裝（設了 `CDSROOT` 就用它，否則用 `C:\Cadence` 底下名稱排序最後的那一個），不一定是執行中 session 的版本，輸出標頭會標出來源安裝
-2. **`allegro_api`** — 存在性 + 執行中 session 的真實簽名
+2. **`allegro_api`** — 內建的函式參考，加上存在性與執行中 session 的真實簽名
 3. **`allegro_lib`** — 有沒有現成 helper 可用
 4. **`allegro_cookbook`** — 經驗與陷阱（非權威）
 
@@ -35,6 +35,7 @@
 | `usage_index.json` | 你自己的 SKILL library 與 Cadence 官方範例裡的 API 呼叫點與 helper，由 `python indexer.py` 產生（不入庫） |
 | `<安裝根目錄>\share\pcb\examples\skill\DOC\FUNCS` | 官方逐函式參考，**份數隨版本而異**（17.4 為 833、23.1 為 858） |
 | 同上 `DOC\QIR\CHANGE` · `NEW` | 增量版本（QIR）累積的變更 47 個 · 新增 46 個 API（歷次累積，不是這一版才有） |
+| `docs/axl/` | 內建。873 個 `axl*` 函式的呼叫形式、簡短用途與範例，由本專案依 17.2、17.4、25.1 安裝內附的說明自己整理。沒有收錄 Cadence 的原文，範例只檢查過語法，沒有執行過。[從這裡瀏覽](axl/README.md) |
 | `CCBRIDGE_GUIDE_DIR`（預設 `docs/local/`）裡的手冊 | 選用。你自己準備的 Cadence 手冊，`allegro_guide` 從這裡讀；`batchdoc.py` 也把本機安裝的批次程式說明整理成參考檔放在這裡。這個資料夾不入庫；改用別的位置時請放在 repo 以外。這些手冊的文字會經 MCP 交給 AI 模型，使用前先確認 Cadence 的授權條款與所屬單位的 AI／資料政策 |
 
 `<安裝根目錄>` 由 `cadence.py` 在執行時偵測，不寫死版本 —— 那個目錄名是安裝時決定的，不一定是 `SPB_<版號>` 這種寫法，所以不能只找 `SPB_23.1` 或 `SPB_*`。`cadence.py` 掃 `C:\Cadence\` 底下的資料夾、跳過升級留下的 `_old`、取名稱較新的一個；裝在別處則設 `CDSROOT`。

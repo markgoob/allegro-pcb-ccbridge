@@ -81,7 +81,7 @@ python allegro_eval.py --ping
 
 下面兩個索引都由 `indexer.py` 在你的機器上產生，不入庫：
 
-- `api_index.json`：`allegro_api` 靠它判斷 `axl*` 函式存不存在。Allegro 開著、bridge 通了之後跑 `python indexer.py --api-index`，它透過 bridge 在執行中的 session 呼叫 `listFunctions("^axl")`，把結果寫成這個檔；IO 目錄不在預設位置時加 `--iodir <dir>`。檔案不存在時，`allegro_api` 會提示怎麼產生。
+- `api_index.json`：`allegro_api` 靠它判斷 `axl*` 函式在你這一版存不存在。沒有它也能查內建的[函式參考](axl/README.md)，但回覆會註明還沒在執行中的 session 確認。Allegro 開著、bridge 通了之後跑 `python indexer.py --api-index`，它透過 bridge 在執行中的 session 呼叫 `listFunctions("^axl")`，把結果寫成這個檔；IO 目錄不在預設位置時加 `--iodir <dir>`。檔案不存在時，`allegro_api` 會提示怎麼產生。
 - `usage_index.json`：`allegro_lib` 與 `allegro_api` 的呼叫點區段要用，內容是你自己 library 的程式碼片段。先把環境變數 `CCBRIDGE_LIB_APD`、`CCBRIDGE_LIB_PCB` 設成你自己 APD 與 PCB SKILL library 資料夾的路徑（沒設的那一個會略過），再跑 `python indexer.py --stats`；Cadence 官方範例會自動找到。
 
 ```bash

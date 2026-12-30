@@ -12,6 +12,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import sys
 import unittest
 from unittest import mock
@@ -155,6 +156,63 @@ class ApiTool(SafeTestCase):
             text = mcp_server.tool_api({"pattern": "axlDBCreateLine"})
         self.assertEqual(len(calls), 1)
         self.assertIn(f"1 match(es) in {RELEASE} index", text)
+        self.assertIn("內建 axl 參考：1 筆符合", text)
+
+
+class AxlReference(SafeTestCase):
+    """docs/axl is shipped data: check its shape, not Allegro's behaviour."""
+
+    def api(self, pattern, reference=None):
+        def no_eval(*a, **k):
+            raise AssertionError("the bundled reference must not call Allegro")
+
+        absent = os.path.join(self.make_iodir(), "api_index.json")
+        with mock.patch.object(mcp_server, "API_INDEX", absent), \
+                mock.patch.object(mcp_server, "evaluate", no_eval), \
+                mock.patch.object(mcp_server, "AXL_DOCS",
+                                  reference or mcp_server.AXL_DOCS):
+            return mcp_server.tool_api({"pattern": pattern})
+
+    def test_every_entry_is_complete(self):
+        entries = mcp_server.load_axl_reference()
+        names = [e["name"] for e in entries]
+        self.assertGreater(len(entries), 800)
+        self.assertEqual(len(names), len(set(names)))
+        headings = 0
+        for page in os.listdir(mcp_server.AXL_DOCS):
+            with open(os.path.join(mcp_server.AXL_DOCS, page), encoding="utf-8") as fh:
+                headings += sum(line.startswith("### ") for line in fh)
+        self.assertEqual(headings, len(entries))    # every entry on a page is readable
+        for e in entries:
+            self.assertRegex(e["name"], r"^axl\w+$")
+            self.assertTrue(e["call"].startswith(e["name"]), e["name"])
+            self.assertTrue(e["desc"].strip() and e["example"].strip(), e["name"])
+            self.assertTrue(set(e["releases"]) <= {"17.2", "17.4", "25.1"} and e["releases"],
+                            e["name"])
+            code = re.sub(r";.*", "", re.sub(r'"(?:\\.|[^"\\])*"', '""', e["example"]))
+            self.assertTrue(code.isascii(), e["name"])
+            self.assertEqual(code.count("("), code.count(")"), e["name"])
+
+    def test_answers_without_an_index_and_says_it_is_not_confirmed(self):
+        text = self.api("axlDBCreateLine")
+        self.assertIn("用法：axlDBCreateLine(", text)
+        self.assertIn("[17.2／17.4／25.1]", text)
+        self.assertIn("範例：", text)
+        self.assertIn("NOT CONFIRMED in the running session", text)
+        self.assertIn("python indexer.py --api-index", text)
+
+    def test_a_name_missing_from_17_4_says_so(self):
+        self.assertIn("[17.4／25.1；17.4 S024 的 PCB Editor 查無]", self.api("axlGeoMirrorLayer"))
+
+    def test_a_wide_search_lists_names_only(self):
+        text = self.api("axlDB")
+        self.assertNotIn("範例：", text)
+        self.assertIn("請用更完整的名稱查", text)
+
+    def test_unknown_name_and_missing_file_fall_back_to_the_old_answer(self):
+        self.assertTrue(self.api("axlNoSuchThing").startswith("api_index.json not found"))
+        gone = os.path.join(self.make_iodir(), "axl")
+        self.assertTrue(self.api("axlDBCreateLine", gone).startswith("api_index.json not found"))
 
 
 class GuideTool(SafeTestCase):

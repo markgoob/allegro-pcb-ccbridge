@@ -440,7 +440,7 @@ when( ps
             "axlSetFindFilter(?enabled l_names ?onButtons l_names)",
             "axlAddSelectAll([g]) / axlAddSelectBox([l_points] [trapEnable])",
             "axlAddSelectName(t_string g [g]) / axlSelectByName(t_type itemNames [wildcard])",
-            "axlSelectByProperty(t_prop t_value [t_type] [g])",
+            "axlSelectByProperty(t_objectType t_prop [t_value] [wildcard])",
             "axlGetSelSet([g]) -> dbid 列表 / axlClearSelSet([g])",
             "axlSingleSelectPoint([l_point] [trapEnable]) -> t/nil  單點重查;會先清空既有選取",
         ],

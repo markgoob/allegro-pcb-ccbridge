@@ -22,6 +22,11 @@ included for illustration only and is not licensed under the Apache License:
   docs/img/esp32/ir-vdd33a.png
   docs/img/esp32/ir-gnd-return.png
 
+docs/axl describes axl* functions of Allegro SKILL. The function, keyword and symbol names belong to the Cadence programming interface
+and are used to document interoperability. The explanations and examples were
+written for this project from the installed help pages; they are not Cadence
+documentation and do not reproduce it.
+
 Short Cadence message texts quoted in tests and documentation (for example the
 SPMHDB-212 notice in tools/test_allegro_dialog_watch.ps1) are reproduced only
 to test and document interoperability. They remain the property of Cadence

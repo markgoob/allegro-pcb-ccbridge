@@ -8,7 +8,7 @@
 | `allegro_command` | 送一條 Allegro console 命令。盡力而為：經 `allegro_sendcmd.exe` 送出，不確認有沒有執行，17.4 上實測沒有效果。改用 `allegro_eval` 送 `axlShellPost("<命令>")` 會走輪詢的通道，Allegro 閒置時執行，但仍然只回 t、命令錯誤只進 journal，事後要確認結果 |
 | `allegro_status` | Allegro 是否執行中、版本、bridge 是否回應、輪詢器狀態 |
 | `allegro_doc` | 官方逐函式參考，取自偵測到的安裝目錄的 `DOC/FUNCS`，不一定是執行中 session 的版本；有 QIR 的 CHANGE、NEW 頁也一併列出，那是增量版本累積的變更紀錄，不代表這一版才新增或變更 |
-| `allegro_api` | 依本機產生的 `api_index.json` 查 `axl*` 是否存在，附執行中 session 的真實 arglist，以及你自己 library 裡的呼叫點（需要 `usage_index.json`）；索引不存在時說明怎麼產生 |
+| `allegro_api` | 查 `axl*` 函式。內建 873 個函式的呼叫形式、用途與範例（見 [axl 函式參考](axl/README.md)），不必先建索引；再依本機產生的 `api_index.json` 查這一版是否真的有，附執行中 session 的真實 arglist，以及你自己 library 裡的呼叫點（需要 `usage_index.json`）；索引不存在時說明怎麼產生 |
 | `allegro_lib` | 依本機產生的 `usage_index.json`，搜尋你自己的 SKILL library 與 Cadence 官方範例裡既有的 helper |
 | `allegro_cookbook` | `basics` 加 44 個主題的配方與陷阱（非權威） |
 | `allegro_guide` | 選用。查你自己放進 `CCBRIDGE_GUIDE_DIR`（預設 `docs/local/`）的 Cadence 手冊，以及 `batchdoc.py` 從本機安裝整理出的批次程式參考；沒有手冊時說明怎麼提供 |

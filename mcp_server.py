@@ -36,6 +36,7 @@ from sendcmd import send as send_command  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 API_INDEX = os.path.join(HERE, "api_index.json")
 USAGE_INDEX = os.path.join(HERE, "usage_index.json")
+AXL_DOCS = os.path.join(HERE, "docs", "axl")
 
 # Cadence ships a per-function reference next to the SKILL examples. It is
 # version-matched to the installed release, so it is preferred over any
@@ -208,7 +209,9 @@ TOOLS = [
             "what its real argument list is. Give an exact name for a live signature "
             "(probed with arglist in the running session), or a substring to search the "
             "symbol index (api_index.json, built from the running session by "
-            "'python indexer.py --api-index'; when it is missing the answer says so). "
+            "'python indexer.py --api-index'). A bundled reference adds the call form, a "
+            "short explanation and an example; without the index only that reference "
+            "answers, and the reply says the name is not confirmed in the session. "
             "Use this instead of trusting a printed reference or memory -- several "
             "documented names no longer exist and many plausible ones never did."
         ),
@@ -345,21 +348,79 @@ API_INDEX_HOWTO = (
     "whether a function is bound.")
 
 
+# One entry of docs/axl/*.md: heading, description, `call`（releases）, example.
+AXL_ENTRY = re.compile(r"^### (axl\w+)\n\n([^\n]+)\n\n`([^\n]+)`（([^\n]+)）\n\n"
+                       r"```skill\n(.*?)\n```$", re.M | re.S)
+
+
+def load_axl_reference() -> list[dict]:
+    """The bundled axl* notes, read from the pages in docs/axl; [] without them."""
+    entries = []
+    try:
+        pages = sorted(n for n in os.listdir(AXL_DOCS) if n.endswith(".md"))
+    except OSError:
+        return entries
+    for page in pages:
+        try:
+            with open(os.path.join(AXL_DOCS, page), "r", encoding="utf-8") as fh:
+                text = fh.read()
+        except (OSError, ValueError):
+            continue
+        entries += [{"name": name, "desc": desc.replace("\\*", "*"), "call": call,
+                     "releases": releases.partition("；")[0].split("、"),
+                     "note": releases.partition("；")[2], "example": example}
+                    for name, desc, call, releases, example in AXL_ENTRY.findall(text)]
+    return entries
+
+
+def axl_reference_text(pattern: str, full: int = 8, listed: int = 60) -> str:
+    """Bundled notes for an exact name or a substring; "" when nothing matches.
+
+    The notes are the project's own summary of the installed help pages. They
+    say which releases document a function, never that the running session has it.
+    """
+    entries = load_axl_reference()
+    lower = pattern.lower()
+    found = ([e for e in entries if e["name"].lower() == lower]
+             or [e for e in entries if lower and lower in e["name"].lower()])
+    if not found:
+        return ""
+    out = [f"內建 axl 參考：{len(found)} 筆符合（自行整理的摘要，範例只檢查過語法；"
+           "版本是指哪幾版的安裝附有說明，不代表執行中的 session 一定有）"]
+    if len(found) <= full:
+        for e in found:
+            example = "\n".join("    " + line for line in e["example"].split("\n"))
+            note = f"；{e['note']}" if e["note"] else ""
+            out.append(f"\n{e['name']}  [{'／'.join(e['releases'])}{note}]\n"
+                       f"  用法：{e['call']}\n  用途：{e['desc']}\n  範例：\n{example}")
+    else:
+        out += [f"  {e['name']}  {e['desc']}" for e in found[:listed]]
+        if len(found) > listed:
+            out.append(f"  另有 {len(found) - listed} 筆，請用更完整的名稱查。")
+    return "\n".join(out)
+
+
 def tool_api(args: dict) -> str:
     pattern = args["pattern"].strip()
     if PHANTOM_RE.match(pattern):
         return PHANTOM_ANSWER
+    notes = axl_reference_text(pattern)
     # No index, no live call: a probe could only confirm names the caller
     # already typed, and the answer would read like a verified lookup.
+    problem = None
     try:
         symbols, release = load_symbols()
+        if not isinstance(symbols, list):
+            problem = f"api_index.json has no symbol list. Rebuild it. {API_INDEX_HOWTO}"
     except FileNotFoundError:
-        return f"api_index.json not found ({API_INDEX}). {API_INDEX_HOWTO}"
+        problem = f"api_index.json not found ({API_INDEX}). {API_INDEX_HOWTO}"
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        return (f"api_index.json could not be read ({type(exc).__name__}: {exc}). "
-                f"Rebuild it. {API_INDEX_HOWTO}")
-    if not isinstance(symbols, list):
-        return f"api_index.json has no symbol list. Rebuild it. {API_INDEX_HOWTO}"
+        problem = (f"api_index.json could not be read ({type(exc).__name__}: {exc}). "
+                   f"Rebuild it. {API_INDEX_HOWTO}")
+    if problem:
+        if notes:
+            return (f"{notes}\n\nNOT CONFIRMED in the running session: {problem}")
+        return problem
 
     lower = pattern.lower()
     exact = [s for s in symbols if s.lower() == lower]
@@ -368,7 +429,8 @@ def tool_api(args: dict) -> str:
     if not matches:
         return (f"no axl* symbol matching {pattern!r} in the {release} index "
                 f"({len(symbols)} symbols). It may still exist as a SKILL-level "
-                f"function; try allegro_eval with getd('name).")
+                f"function; try allegro_eval with getd('name)."
+                + (f"\n\n{notes}" if notes else ""))
 
     # Live-probe signatures when the result set is small enough to be useful.
     probe = matches[:12]
@@ -402,7 +464,7 @@ def tool_api(args: dict) -> str:
     tail = "\n\n已建索引的 library 裡的呼叫方式：\n" + "\n".join(seen) if seen else \
         "\n\n（已建索引的 library 裡沒有這些 API 的使用紀錄）"
 
-    return f"{head}\n\n{live}{tail}"
+    return f"{head}\n\n{live}{tail}" + (f"\n\n{notes}" if notes else "")
 
 
 def load_usage() -> dict:

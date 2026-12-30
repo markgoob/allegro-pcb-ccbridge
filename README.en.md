@@ -1,6 +1,6 @@
 # ccbridge
 
-[繁體中文](README.md) · English
+[繁體中文](README.md) · English (the pages linked from here are in Traditional Chinese)
 
 Let Claude Code run SKILL in the Allegro session you have open and get the results back.
 
@@ -16,7 +16,7 @@ Describe the job in one sentence. These three jobs have actually been done:
 - **Review the routing on one layer.** Collect statistics on the BOTTOM layer routing, find congested areas and signal traces that are too long, and suggest changes such as moving traces to an inner layer. The suggestions were not verified by actual routing.
 - **Create a part footprint.** Create a QFN64 footprint from the datasheet, then read back the coordinates and dimensions of the 65 pins and compare them item by item. All of them matched. This job ran in batch mode without opening the GUI and did not go through the bridge.
 
-For screenshots and full results, see [Examples](docs/examples.md). ccbridge can also look up descriptions of `axl*` functions and recipes for 44 topics. For all 8 MCP tools, see [Tools and command line](docs/tools.md).
+For screenshots and full results, see [Examples](docs/examples.md). ccbridge also ships [short notes on 873 `axl*` functions](docs/axl/README.md) and recipes for 44 topics. For all 8 MCP tools, see [Tools and command line](docs/tools.md).
 
 ## How it works
 
@@ -113,12 +113,10 @@ For the environments in which each component has been verified, see [Verificatio
 
 ## Documentation
 
-The pages linked from here are in Traditional Chinese.
-
 | What you want to do | Which page to read |
 |---|---|
 | Install and check your environment | [Installation](docs/install.md) · [Security and data](docs/security.md) · [Verification scope](docs/verification.md) |
-| Start using it | [Tools and command line](docs/tools.md) · [Examples](docs/examples.md) · [Limitations](docs/limits.md) · [ESP32 example board](docs/esp32.md) |
+| Start using it | [Tools and command line](docs/tools.md) · [axl function reference](docs/axl/README.md) · [Examples](docs/examples.md) · [Limitations](docs/limits.md) · [ESP32 example board](docs/esp32.md) |
 | Fix problems and upgrade | [Troubleshooting](docs/troubleshooting.md) · [Deployment, upgrades and multiple Allegro sessions](docs/deploy.md) |
 | Use the companion tools | [Overview](docs/companion-tools.md) · [Batch runs without the GUI](docs/headless.md) · [Startup dialogs](docs/dialog-watch.md) · [Qt forms](docs/qtform.md) |
 | Understand how it works | [How it works](docs/how-it-works.md) · [Protocol v2](docs/bridge-v2.md) · [Request checks](docs/req-check.md) · [Knowledge sources](docs/knowledge.md) · [Why not use `ipc*`](docs/why-not-ipc.md) · [File list](docs/files.md) |
